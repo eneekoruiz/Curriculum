@@ -10,10 +10,10 @@
     "og": "node build-og.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.13.0",
+    "@axe-core/playwright": "^4.14.1",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^4.10.38",
-    "playwright": "^1.56.1",
+    "pdfjs-dist": "^6.5.438",
+    "playwright": "^1.65.1",
     "qrcode": "^1.5.4"
   }
 }
