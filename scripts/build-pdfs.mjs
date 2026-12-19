@@ -86,9 +86,11 @@ function atsProblems(lang, { pages, text: fullText }, { letter }) {
   const at = (s, from = 0) => text.indexOf(s, from);
   // Experience (internship → client projects) → personal projects → skills → education → languages
   // (the section order of the page). Titles are translated, so entries are found by names that are not
+  // (this résumé's own project is web-only, so it is not in the PDF)
   const order = [at('SST PRO DYNAMICS')];
-  order.push(at('Resend', order[0]), at('WebAuthn', order[1]), at('Capacitor', order[2]), at('Puppeteer', order[3]));
+  order.push(at('Resend', order[0]), at('WebAuthn', order[1]), at('Prisma', order[2]), at('Capacitor', order[3]));
   order.push(at('UPV/EHU', order[4]), at('Cambridge', order[5]));
+  if (text.includes('Puppeteer')) problems.push("the web-only project about this résumé is in the PDF");
   if (order.some(i => i < 0) || order.some((i, n) => n && i <= order[n - 1])) problems.push(`reading order broken ${JSON.stringify(order)}`);
   if (/[ﬀ-ﬆ]/.test(fullText)) problems.push('contains ligature glyphs (ﬁ/ﬂ…) that break keyword search');
   for (const needle of ['eneekoruiz@gmail.com', '+34 600 02 51 61', 'linkedin.com/in/eneekoruiz', 'github.com/eneekoruiz']) {
