@@ -882,6 +882,10 @@ h1 strong {
   margin-bottom: 5px;
 }
 
+.tl-org-desc {
+  font-weight: 400;
+}
+
 .tl-desc {
   font-size: 13px;
   color: var(--c-ink-3);
@@ -1948,14 +1952,15 @@ a.contact-row {
 
 /* Internship bullets, project type and links */
 .tl-list {
-  margin: 6px 0 0 18px;
+  margin: 6px 0 0;
+  margin-inline-start: 18px;
   font-size: 14px;
   line-height: 1.6;
   color: var(--c-ink-2);
 }
 
 .tl-list li {
-  padding-left: 2px;
+  padding-inline-start: 2px;
   margin-bottom: 2px;
 }
 

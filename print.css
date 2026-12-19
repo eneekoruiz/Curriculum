@@ -289,14 +289,15 @@ h1 strong {
 }
 
 .tl-list {
-  margin: .8mm 0 0 4.2mm;
+  margin: .8mm 0 0;
+  margin-inline-start: 4.2mm;
   padding: 0;
   font-size: 9.1pt;
   color: var(--ink-2);
 }
 
 .tl-list li {
-  padding-left: .6mm;
+  padding-inline-start: .6mm;
   margin-bottom: .2mm;
 }
 

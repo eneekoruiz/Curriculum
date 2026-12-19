@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.6.0] - 2026-12-19
+
+### Changed
+- **Role line is "Full Stack Developer · React, TypeScript, Node.js"** (was "Software Engineer · Full Stack and DevOps"); DevOps is now backed by a project instead of claimed in the title.
+- **New experience entry: client projects (04/2026 – 08/2026)** — beauty salon bookings, nutritionist site with Stripe, content editor for an athlete, events magazine with Sanity, designer portfolio. Clients kept anonymous.
+- Internship says what the company does (software for music studios) and that the tech team was the intern and his supervisor; the vague "proposed technical alternatives" bullet is gone.
+- Personal projects: password manager (PBKDF2 600k, WebAuthn PRF, tests), Aura (private by default, irregular cycles/PCOS, PDF reports) and this résumé (CI, server PDF). The reminders app is dropped; the salon moved to client work.
+- Section order ends with education → courses → languages; the ATS reading-order check follows it.
+- Profile, thesis line and cover letter rewritten with concrete facts in all 23 languages; course shows hours and date.
+- Skills: C#, .NET, SQL Server, Azure and Docker no longer bold; added Framer Motion, Three.js, Sanity, Stripe; removed Zustand.
+- Social card text matches the new role.
+
+### Fixed
+- Timeline bullets used physical left margins, so in Arabic (RTL) the bullets fell outside the page.
+- README listed 3 languages and a stale demo URL.
+
 ## [2.5.0] - 2026-11-11
 
 ### Changed

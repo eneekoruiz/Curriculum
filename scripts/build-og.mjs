@@ -212,13 +212,13 @@ const CARD = `<!doctype html>
     <div class="badge-row">
       <div class="role-pill">
         <span class="dot"></span>
-        <span>Ingeniero de Software</span>
+        <span>Desarrollador Full Stack</span>
       </div>
-      <span class="status-tag">Full Stack & DevOps · Rentería (Gipuzkoa)</span>
+      <span class="status-tag">React · TypeScript · Node.js · Rentería (Gipuzkoa)</span>
     </div>
     <h1>Eneko Ruiz Mollón</h1>
     <p class="subtitle">
-      Desarrollo de aplicaciones web con <strong>React, TypeScript y Node.js</strong>, despliegues en contenedores <strong>Docker</strong> y automatización de pipelines mediante <strong>CI/CD</strong>.
+      Aplicaciones web con <strong>React, TypeScript y Node.js</strong> para <strong>clientes reales</strong>: reservas, pagos con <strong>Stripe</strong> y paneles de contenido, con tests y <strong>CI</strong>.
     </p>
   </div>
 
