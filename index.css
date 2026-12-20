@@ -882,6 +882,14 @@ h1 strong {
   margin-bottom: 5px;
 }
 
+.tl-org-desc {
+  font-weight: 400;
+}
+
+.lang-verify {
+  color: var(--c-ink-3);
+}
+
 .tl-desc {
   font-size: 13px;
   color: var(--c-ink-3);
@@ -1948,14 +1956,15 @@ a.contact-row {
 
 /* Internship bullets, project type and links */
 .tl-list {
-  margin: 6px 0 0 18px;
+  margin: 6px 0 0;
+  margin-inline-start: 18px;
   font-size: 14px;
   line-height: 1.6;
   color: var(--c-ink-2);
 }
 
 .tl-list li {
-  padding-left: 2px;
+  padding-inline-start: 2px;
   margin-bottom: 2px;
 }
 
@@ -2226,6 +2235,12 @@ a.contact-row {
   [lang="zh"] .dashboard > section[aria-labelledby="h-langs"] .lang-cert,
   [lang="ja"] .dashboard > section[aria-labelledby="h-langs"] .lang-cert {
     white-space: nowrap;
+  }
+
+  /* The "verifiable on request" line is longer than a certificate name: let it wrap */
+  [lang="zh"] .dashboard > section[aria-labelledby="h-langs"] .lang-verify,
+  [lang="ja"] .dashboard > section[aria-labelledby="h-langs"] .lang-verify {
+    white-space: normal;
   }
 }
 
