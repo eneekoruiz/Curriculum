@@ -437,6 +437,10 @@ h1 strong {
   color: var(--ink-2);
 }
 
+.lang-verify {
+  color: var(--ink-3);
+}
+
 /* ── Courses ── */
 .course-list {
   display: grid;

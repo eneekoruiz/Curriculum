@@ -886,6 +886,10 @@ h1 strong {
   font-weight: 400;
 }
 
+.lang-verify {
+  color: var(--c-ink-3);
+}
+
 .tl-desc {
   font-size: 13px;
   color: var(--c-ink-3);
@@ -2231,6 +2235,12 @@ a.contact-row {
   [lang="zh"] .dashboard > section[aria-labelledby="h-langs"] .lang-cert,
   [lang="ja"] .dashboard > section[aria-labelledby="h-langs"] .lang-cert {
     white-space: nowrap;
+  }
+
+  /* The "verifiable on request" line is longer than a certificate name: let it wrap */
+  [lang="zh"] .dashboard > section[aria-labelledby="h-langs"] .lang-verify,
+  [lang="ja"] .dashboard > section[aria-labelledby="h-langs"] .lang-verify {
+    white-space: normal;
   }
 }
 

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Section order ends with education → courses → languages; the ATS reading-order check follows it.
 - Profile, thesis line and cover letter rewritten with concrete facts in all 23 languages; course shows hours and date.
 - Skills: C#, .NET, SQL Server, Azure and Docker no longer bold; added Framer Motion, Three.js, Sanity, Stripe; removed Zustand.
+- Languages: English and Basque show "Verifiable, available on request". The official verification codes are not published, since they open the certificate with personal data.
 - Social card text matches the new role.
 
 ### Fixed
