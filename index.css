@@ -205,11 +205,18 @@ a {
   background: var(--c-surface);
   border: 2px solid var(--c-brand-ink);
   border-radius: 8px;
-  transform: translateY(calc(-100% - 16px));
+  /* Hidden by clipping, not by pushing it above the top: iOS shows what sits
+     above the page when you pull it down (rubber-band scroll). */
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
 }
 
-.skip-link:focus {
-  transform: translateY(0);
+.skip-link:focus,
+.skip-link:focus-visible {
+  clip-path: none;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 #main-content {
