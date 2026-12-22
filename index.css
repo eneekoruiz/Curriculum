@@ -126,6 +126,8 @@ html {
   min-height: 100%;
   background-color: var(--c-bg);
   overflow-x: hidden;
+  /* Already at the top (or the end)? The page stays put instead of stretching */
+  overscroll-behavior-y: none;
 }
 
 html.theme-loaded {
@@ -165,6 +167,7 @@ body {
   line-height: 1.65;
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
   overflow-x: hidden;
+  overflow-x: clip;
   width: 100%;
   text-rendering: optimizeLegibility;
   font-feature-settings: "kern" 1, "onum" 1, "liga" 1;
@@ -269,8 +272,6 @@ html.cv-loading *:not(.precision-motion, .precision-motion *) {
   animation-play-state: running !important;
 }
 
-
-
 /* ── WRAPPER ────────────────────────────────────────── */
 .wrapper {
   max-width: 1080px;
@@ -317,7 +318,6 @@ html.cv-loading *:not(.precision-motion, .precision-motion *) {
   gap: var(--s2);
 }
 
-
 [data-theme="dark"] #topbar {
   background: var(--c-bg);
   border-bottom-color: var(--c-rule);
@@ -338,14 +338,10 @@ html.cv-loading *:not(.precision-motion, .precision-motion *) {
 .contact-row,
 .lm-item,
 .pill,
-.course-item,
-.lang-chip,
 .proj-item,
 .tl-item {
   position: relative;
 }
-
-
 
 .ctrl {
   position: relative;
@@ -505,7 +501,6 @@ html.cv-loading *:not(.precision-motion, .precision-motion *) {
 .pv-item { display: flex; flex-direction: column; gap: 2px; }
 .pv-line.item-title { height: 3px; background: var(--c-ink-3); width: 90%; }
 .pv-line.item-sub { height: 2px; background: var(--c-rule-2); width: 60%; }
-
 
 .ctrl:active {
   background: var(--c-accent-s);
@@ -740,61 +735,6 @@ h1 strong {
   align-items: center;
 }
 
-/* ── CONTACTS ───────────────────────────────────────── */
-.contacts {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  font-style: normal;
-}
-
-/* Short names shown instead of the full addresses on phones (see max-width: 700px) */
-.contact-row .ct-label {
-  display: none;
-}
-
-/* copyable contact rows */
-.contact-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--c-ink-3);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 6px 10px;
-  position: relative;
-  font-family: inherit;
-  transition: color var(--dur) var(--ease), transform var(--dur) var(--ease), background var(--dur) var(--ease);
-  border-radius: 6px;
-  margin: 0 -10px;
-}
-
-.contact-row:active {
-  background: var(--c-accent-s);
-  transform: scale(0.98);
-}
-
-.contact-row:hover {
-  color: var(--c-ink);
-  background: var(--c-surface);
-  transform: translateX(-4px) scale(1.01);
-}
-
-[dir="rtl"] .contact-row:hover {
-  transform: translateX(4px);
-}
-
-.contact-row svg {
-  width: 12px;
-  height: 12px;
-  flex-shrink: 0;
-  opacity: .7;
-  color: var(--c-brand-ink);
-}
-
 /* ── PROFILE ────────────────────────────────────────── */
 .profile {
   display: grid;
@@ -951,8 +891,7 @@ h1 strong {
   box-shadow: 0 1px 2px rgba(0,0,0,0.01);
 }
 
-[dir="rtl"] .pill,
-[dir="rtl"] .proj-stack .stack-tag {
+[dir="rtl"] .pill {
   direction: ltr;
   unicode-bidi: isolate;
 }
@@ -981,120 +920,7 @@ h1 strong {
 
 /* ── LANGUAGES — editorial, no borders ──────────────── */
 
-.lang-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--c-ink);
-  text-transform: uppercase;
-  letter-spacing: .03em;
-}
-
-.lang-cert {
-  font-size: 13px;
-  color: var(--c-ink-3);
-}
-
-/* ── LANGUAGES — aligned list ─────────────────────── */
-.lang-inline {
-  display: grid;
-  gap: 8px;
-}
-
-.lang-chip {
-  display: grid;
-  grid-template-columns: minmax(98px, 1fr) auto;
-  align-items: baseline;
-  gap: 10px;
-  padding: 6px 0;
-  transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
-}
-
-.lang-chip:hover {
-  transform: translateX(3px);
-}
-
-.lang-chip strong {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--c-ink);
-  letter-spacing: .02em;
-}
-
-.lang-chip em {
-  font-size: 12.5px;
-  font-style: normal;
-  color: var(--c-ink-3);
-  text-align: right;
-  white-space: nowrap;
-}
-
-/* ── COURSES ────────────────────────────────────────── */
-.course-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s3);
-}
-
-.course-item {
-  padding-left: var(--s3);
-  border-left: 1px solid var(--c-rule);
-  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease), background var(--dur) var(--ease);
-  padding-top: 2px;
-  padding-bottom: 2px;
-}
-
-.course-item:hover {
-  border-color: var(--c-accent);
-  transform: translateX(3px);
-}
-
-.course-name {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--c-ink);
-  line-height: 1.3;
-}
-
-.course-inst {
-  font-size: 11.5px;
-  color: var(--c-ink-3);
-  margin-top: 2px;
-}
-
 /* ── PROJECT HUB LINKS ─────────────────────────────── */
-
-.proj-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--f-sans);
-  font-size: 10.5px;
-  font-weight: 500;
-  color: var(--c-ink-2);
-  padding: 5px 12px;
-  border: 1px solid var(--c-rule-2);
-  border-radius: 20px;
-  transition: border-color var(--dur) var(--ease),
-    color var(--dur) var(--ease),
-    background var(--dur) var(--ease),
-    transform var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease);
-  white-space: nowrap;
-}
-
-.proj-link:hover {
-  border-color: var(--c-brand);
-  color: var(--c-ink);
-  background: var(--c-accent-s);
-  transform: translateY(-2px) scale(1.01);
-  box-shadow: 0 6px 14px var(--c-accent-s);
-}
-
-.proj-link svg {
-  width: 12px;
-  height: 12px;
-  flex-shrink: 0;
-}
 
 .qr-caption {
   font-size: 8.5px;
@@ -1173,7 +999,6 @@ h1 strong {
   }
 }
 
-
 /* ── RESPONSIVE ─────────────────────────────────────── */
 
 /* Tablet / small desktop: single column reflow */
@@ -1209,21 +1034,6 @@ h1 strong {
     margin: 0;
   }
 
-  /* Langs: row instead of stacked */
-  .lang-inline {
-    gap: 6px;
-  }
-
-  .lang-chip {
-    grid-template-columns: minmax(92px, 1fr) auto;
-    gap: 8px;
-  }
-
-  /* Project links: allow full-width spread */
-
-  .proj-link {
-    justify-content: center;
-  }
 }
 
 @media (max-width:600px) {
@@ -1267,11 +1077,6 @@ h1 strong {
     gap: var(--s4);
     padding-bottom: var(--s5);
     margin-bottom: var(--s5);
-  }
-
-  .contacts {
-    align-items: flex-start;
-    gap: 8px;
   }
 
   .profile {
@@ -1483,18 +1288,7 @@ h1 strong {
 }
 
 /* ── RTL ────────────────────────────────────────────── */
-[dir="rtl"] .contacts { align-items: flex-start; }
 [dir="rtl"] .tl-date { text-align: left; }
-[dir="rtl"] .course-item {
-  padding-left: 0;
-  border-left: none;
-  padding-right: var(--s3);
-  border-right: 1px solid var(--c-rule);
-}
-[dir="rtl"] .course-item:hover {
-  border-right-color: var(--c-accent);
-  transform: translateX(-3px);
-}
 [dir="rtl"] #lang-menu { right: auto; left: 0; }
 [dir="rtl"] .copy-tip {
   left: auto;
@@ -1504,32 +1298,7 @@ h1 strong {
 
 /* ── PRINT — Elite A4 Layout ── */
 
-
-
-
 /* Final production pass: stable first paint, readable language levels, and controlled A4 canvas. */
-
-.lang-chip {
-  align-items: center;
-}
-
-.lang-chip em {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 22px;
-  padding: 3px 9px;
-  border: 1px solid var(--c-key-bdr);
-  border-radius: 999px;
-  background: var(--c-key-bg);
-  color: var(--c-ink-2);
-  font-family: var(--f-sans);
-  font-size: 10.5px;
-  font-style: normal;
-  font-weight: 600;
-  letter-spacing: .02em;
-  text-align: center;
-}
 
 /* Final page-fill pass: keep margins, use more of the A4 canvas. */
 
@@ -1695,10 +1464,6 @@ html:not(.pdf-render) .hero .profile {
   max-width: 920px;
 }
 
-a.contact-row {
-  text-decoration: none;
-}
-
 .tagline {
   font-size: 14px;
   color: var(--c-ink-2);
@@ -1708,6 +1473,11 @@ a.contact-row {
   margin-top: 4px;
   font-size: 13px;
   color: var(--c-ink-3);
+}
+
+.tagline-loc .role-sep {
+  margin: 0 2px;
+  color: inherit;
 }
 
 .profile-label {
@@ -1727,11 +1497,6 @@ a.contact-row {
 
 .dashboard > section {
   grid-column: 1 / -1;
-}
-
-.dashboard > section[aria-labelledby="h-langs"],
-.dashboard > section[aria-labelledby="h-courses"] {
-  grid-column: auto;
 }
 
 .sec-title {
@@ -1779,81 +1544,6 @@ a.contact-row {
   margin: 2px 0 4px;
 }
 
-/* Projects */
-.proj-item {
-  padding: 0 0 22px var(--s3);
-  border-left: 1px solid var(--c-rule);
-  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
-  /* Title and Demo/Code share the first line at every width; if a long title leaves no room,
-     the buttons wrap under it instead of being squeezed. Stack and description take full lines.
-     (DOM order stays title → stack → description → links for parsers and screen readers.) */
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: 12px;
-}
-.proj-name { order: 0; flex: 1 1 auto; min-width: 0; }
-.proj-links { order: 1; flex: none; margin: 0 0 0 auto; }
-.proj-stack { order: 2; flex: 1 0 100%; }
-.proj-desc { order: 3; flex: 1 0 100%; }
-[dir="rtl"] .proj-links { margin: 0 auto 0 0; }
-
-.proj-item + .proj-item {
-  padding-top: 2px;
-}
-
-.proj-item:last-child {
-  padding-bottom: 0;
-}
-
-.proj-item:hover {
-  border-color: var(--c-brand);
-  transform: translateX(4px);
-}
-[dir="rtl"] .proj-item:hover {
-  transform: translateX(-4px);
-}
-
-.proj-name {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--c-ink);
-  line-height: 1.3;
-}
-
-.proj-stack {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  margin: 5px 0 8px;
-}
-
-.proj-stack .stack-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 7px;
-  border-radius: 4px;
-  background: var(--c-surface-2, rgba(0, 0, 0, 0.03));
-  border: 1px solid var(--c-rule-2);
-  font-family: var(--f-sans);
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--c-brand-ink);
-  line-height: 1.4;
-  white-space: nowrap;
-}
-
-[data-theme="dark"] .proj-stack .stack-tag {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.proj-desc {
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--c-ink-2);
-}
-
 /* Skills as plain comma lists (parser friendly) */
 .skills {
   display: grid;
@@ -1884,58 +1574,9 @@ a.contact-row {
     grid-template-columns: 1fr;
     gap: var(--s4);
   }
-
-  .dashboard > section[aria-labelledby="h-langs"],
-  .dashboard > section[aria-labelledby="h-courses"] {
-    grid-column: 1 / -1;
-  }
 }
 
 @media (max-width: 600px) {
-  .proj-item {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    row-gap: 4px;
-    padding-bottom: 24px;
-  }
-
-  .proj-name {
-    order: 0;
-    width: 100%;
-  }
-
-  .proj-stack {
-    order: 1;
-    width: 100%;
-    margin: 2px 0 4px;
-  }
-
-  .proj-desc {
-    order: 2;
-    width: 100%;
-  }
-
-  .proj-links {
-    order: 3;
-    width: 100%;
-    margin: 8px 0 0 0;
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    gap: 8px;
-  }
-
-  [dir="rtl"] .proj-links {
-    margin: 8px 0 0 0;
-  }
-
-  .proj-links .pill-link {
-    padding: 6px 14px;
-    font-size: 12.5px;
-    white-space: nowrap;
-  }
-
   .skills .skill-group {
     grid-template-columns: 1fr;
     gap: 2px;
@@ -1950,6 +1591,10 @@ a.contact-row {
     grid-row: 1;
     text-align: start;
     margin: 0 0 3px;
+  }
+
+  [dir="rtl"] .tl-item .tl-date {
+    text-align: right;
   }
 
   .tl-item .tl-body {
@@ -1977,30 +1622,6 @@ a.contact-row {
 
 .tl-list li::marker {
   color: var(--c-brand-ink);
-}
-
-.proj-links {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 8px;
-}
-
-.proj-links a {
-  font-family: var(--f-sans);
-  font-size: 11px;
-  color: var(--c-ink-3);
-  text-decoration: none;
-  border-bottom: 1px solid var(--c-rule-2);
-  overflow-wrap: anywhere;
-}
-
-.proj-links a:hover {
-  color: var(--c-ink);
-  border-color: var(--c-brand);
-}
-
-.proj-item + .proj-item {
-  margin-top: 6px;
 }
 
 .tl-list {
@@ -2036,16 +1657,6 @@ a.contact-row {
   }
 }
 
-/* Name comes first in the DOM (ATS read it as the candidate's name); keep the eyebrow above it visually */
-.header-id {
-  display: flex;
-  flex-direction: column;
-}
-
-.header-id .eyebrow {
-  order: -1;
-}
-
 /* Print-only elements (QR) stay out of the web layout */
 .print-only {
   display: none;
@@ -2065,189 +1676,105 @@ a.contact-row {
   text-decoration-color: currentColor;
 }
 
-/* Quiet outlined pills instead of raw URLs */
-.proj-links {
-  gap: 6px;
-}
-
-.proj-links .pill-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border: 1px solid var(--c-ink);
-  border-radius: 999px;
-  font-family: var(--f-sans);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--c-bg);
-  text-decoration: none;
-  background: var(--c-ink);
-  transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
-}
-
-.proj-links .pill-link:hover,
-.proj-links .pill-link:focus-visible {
-  border-color: var(--c-brand);
-  color: #ffffff;
-  background: var(--c-brand);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px var(--c-key-bdr);
-}
-
-.proj-links .pill-link:active {
-  transform: scale(0.96) translateY(0);
-  transition-duration: 80ms;
-}
-
-.pl-icon {
-  width: 12px;
-  height: 12px;
-  flex-shrink: 0;
-}
-
-/* Languages sit right after the profile: full width, certificates centered */
-.dashboard > section[aria-labelledby="h-langs"],
-.dashboard > section[aria-labelledby="h-courses"] {
-  grid-column: 1 / -1;
-}
-
-.dashboard > section[aria-labelledby="h-langs"] {
-  text-align: center;
-}
-
-.dashboard > section[aria-labelledby="h-langs"] .sec-title {
-  text-align: center;
-  border-bottom: none;
-  padding-bottom: 0;
-  margin-bottom: 14px;
-}
-
-.dashboard > section[aria-labelledby="h-langs"] .lang-inline {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  max-width: 680px;
-  margin: 0 auto;
-  gap: 0;
-  width: 100%;
-}
-
-.dashboard > section[aria-labelledby="h-langs"] .lang-chip {
-  min-width: 0;
-  display: block;
-  text-align: center;
-  margin: 0;
-  padding: 2px 20px;
-  border-left: 1px solid var(--c-rule-2);
-  transform: none;
-}
-
-.dashboard > section[aria-labelledby="h-langs"] .lang-chip:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-
-[dir="rtl"] .dashboard > section[aria-labelledby="h-langs"] .lang-chip {
-  border-left: 0;
-  border-right: 1px solid var(--c-rule-2);
-}
-
-[dir="rtl"] .dashboard > section[aria-labelledby="h-langs"] .lang-chip:first-child {
-  padding-right: 0;
-  border-right: 0;
-}
-
+/* ── LANGUAGES AND COURSES ── same left edge and sizes as the rest of the CV. Languages: three columns on
+   a wide page; on a phone, three rows with the level at the end. ── */
+.course-name,
 .lang-name {
   display: block;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: .02em;
+  line-height: 1.3;
   color: var(--c-ink);
+}
+
+.course-inst,
+.lang-cert {
+  display: block;
+  font-size: 14px;
+  font-style: normal;
+  line-height: 1.45;
+  color: var(--c-ink-3);
+}
+
+.course-inst {
+  margin-top: 3px;
+}
+
+/* The middle column has a margin on both sides, so it gets a little more width */
+.lang-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr) minmax(0, 0.84fr);
+}
+
+.lang-chip {
+  min-width: 0;
+  padding-inline: clamp(14px, 2.4vw, 24px);
+  border-inline-start: 1px solid var(--c-rule-2);
+}
+
+.lang-chip:first-child {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.lang-chip:last-child {
+  padding-inline-end: 0;
 }
 
 .lang-level {
   display: block;
-  margin: 2px 0 4px;
+  margin: 5px 0 7px;
   font-family: var(--f-display);
-  font-size: 44px;
+  font-size: 42px;
   font-weight: 600;
   line-height: 1;
   color: var(--c-brand-ink);
   font-variant-numeric: lining-nums;
-  font-feature-settings: "lnum" 1;
 }
 
 .lang-level-native {
-  display: block;
-  font-family: var(--f-display);
-  font-size: clamp(20px, 2.4vw, 32px);
-  font-weight: 600;
-  line-height: 1.15;
-  color: var(--c-brand-ink);
-  margin: 6px 0 4px;
+  font-size: 30px;
+  line-height: 42px;
   white-space: nowrap;
 }
 
-.dashboard > section[aria-labelledby="h-langs"] .lang-cert {
-  display: block;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-family: var(--f-sans);
-  font-size: 12.5px;
-  font-style: normal;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-align: center;
-  color: var(--c-ink-3);
-  white-space: normal;
-  line-height: 1.25;
-  overflow-wrap: normal;
-  word-break: normal;
-}
-
 @media (max-width: 600px) {
-  .dashboard > section[aria-labelledby="h-langs"] .lang-inline {
-    max-width: 100%;
-    gap: 2px;
+  .lang-inline {
+    grid-template-columns: 1fr;
   }
 
-  .dashboard > section[aria-labelledby="h-langs"] .lang-chip {
-    padding: 2px 2px;
+  .lang-chip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 16px;
+    padding: 14px 0;
+    border-inline-start: 0;
   }
 
-  .dashboard > section[aria-labelledby="h-langs"] .lang-name {
-    font-size: 12px;
+  .lang-chip:first-child {
+    padding-top: 0;
   }
 
-  .dashboard > section[aria-labelledby="h-langs"] .lang-level {
-    font-size: 28px;
+  .lang-chip + .lang-chip {
+    border-top: 1px solid var(--c-rule);
   }
 
-  .dashboard > section[aria-labelledby="h-langs"] .lang-level-native {
-    font-size: clamp(14px, 4vw, 19px);
-    line-height: 1.15;
-    margin: 4px 0 2px;
-    white-space: nowrap;
+  .lang-name,
+  .lang-cert {
+    grid-column: 1;
   }
 
-  .dashboard > section[aria-labelledby="h-langs"] .lang-cert {
-    font-size: clamp(9px, 2.5vw, 10.2px);
-    line-height: 1.25;
-    overflow-wrap: normal;
-    word-break: normal;
+  .lang-level {
+    grid-area: 1 / 2 / span 3;
+    margin: 0;
+    font-size: 38px;
   }
 
-  [lang="zh"] .dashboard > section[aria-labelledby="h-langs"] .lang-cert,
-  [lang="ja"] .dashboard > section[aria-labelledby="h-langs"] .lang-cert {
-    white-space: nowrap;
-  }
-
-  /* The "verifiable on request" line is longer than a certificate name: let it wrap */
-  [lang="zh"] .dashboard > section[aria-labelledby="h-langs"] .lang-verify,
-  [lang="ja"] .dashboard > section[aria-labelledby="h-langs"] .lang-verify {
-    white-space: normal;
+  .lang-level-native {
+    grid-row: 1;
+    font-size: 24px;
+    line-height: 1.2;
   }
 }
 
@@ -2261,8 +1788,6 @@ a.contact-row {
 .skills .skill-group {
   align-items: center;
 }
-
-
 
 /* Toast: a quiet note in the CV's own voice (paper, hairline, Manrope, gold check) */
 .copy-tip {
@@ -2365,254 +1890,12 @@ html:not(.pdf-render) #root-container {
   }
 }
 
-/* ── First screen: header + profile form a cover that fits the viewport exactly,
-      so nothing is shown half-cut before the visitor scrolls ── */
-:root {
-  --wrap-top: clamp(76px, 9vw, 104px);
-}
-
-.wrapper {
-  padding-top: var(--wrap-top);
-}
-
-.hero {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  margin-bottom: var(--s5);
-}
-
-@media (min-width: 861px) {
-  .hero {
-    min-height: calc(100vh - var(--wrap-top) - 24px);
-    justify-content: center;
-    margin-bottom: 32px;
-  }
-}
-
-.hero .site-header {
-  column-gap: var(--s4);
-  padding-bottom: clamp(20px, 3svh, 36px);
-  margin-bottom: clamp(20px, 3svh, 36px);
-}
-
-.hero .profile {
-  margin-bottom: 0;
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-/* The name scales with the viewport height too, so short laptops still fit it */
-.hero h1 {
-  font-size: clamp(2.8rem, min(6.5vw, 10.5svh), 4.8rem);
-  letter-spacing: -0.02em;
-}
-
-.hero .eyebrow {
-  margin-bottom: clamp(10px, 1.8svh, 18px);
-}
-
-.hero .tagline {
-  margin-top: clamp(10px, 1.8svh, 18px);
-}
-
-.hero .contacts {
-  gap: clamp(4px, 1svh, 8px) 0;
-}
-
-.hero .contact-row {
-  padding: 6px 12px;
-}
-
-.hero .profile-text {
-  font-size: 16px;
-  line-height: 1.75;
-}
-
-
-
-/* Phones and compact screens: airy, naturally spaced hero and compact contacts */
-@media (max-width: 860px) {
-  :root {
-    --wrap-top: 72px;
-  }
-
-  .hero {
-    min-height: auto;
-    justify-content: flex-start;
-    padding-top: clamp(8px, 1.8vh, 16px);
-    padding-bottom: clamp(10px, 2vh, 18px);
-    margin-bottom: clamp(36px, 5vh, 48px);
-  }
-
-  .hero .site-header {
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(12px, 2.2vh, 20px);
-    padding-bottom: clamp(16px, 2.6vh, 24px);
-    margin-bottom: clamp(16px, 2.6vh, 24px);
-    border-bottom: 1px solid var(--c-rule);
-  }
-
-  .hero h1 {
-    font-size: clamp(32px, min(9.2vw, 5.8vh), 46px);
-    line-height: 1.15;
-  }
-
-  .hero .eyebrow {
-    font-size: clamp(13px, 3.5vw, 14.5px);
-    margin-bottom: clamp(8px, 1.4vh, 12px);
-  }
-
-  .hero .tagline-loc {
-    font-size: clamp(12.5px, 3.3vw, 14px);
-    margin-top: clamp(8px, 1.4vh, 12px);
-  }
-
-  .hero .profile {
-    margin-top: clamp(16px, 2.6vh, 26px);
-  }
-
-  .hero .profile-label {
-    font-size: clamp(1.2rem, 4vw, 1.35rem);
-    margin-bottom: clamp(10px, 1.8vh, 16px);
-  }
-
-  .hero .profile-text {
-    font-size: clamp(14.8px, 3.8vw, 16.2px);
-    line-height: 1.72;
-  }
-
-  /* Contacts as a quiet two-column list: gold icon + text, no boxes (the CV's editorial style).
-     Email and phone show their value; profiles show their name instead of a long URL. */
-  .hero .contacts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(8px, 1.6vh, 14px) 16px;
-    margin-top: clamp(8px, 1.4vh, 14px);
-    padding-top: clamp(12px, 2.2vh, 18px);
-    border-top: 1px solid var(--c-rule);
-  }
-
-  .hero .contact-row {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    min-width: 0;
-    min-height: clamp(32px, 4.4vh, 38px);
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    text-align: start;
-    font-size: clamp(12px, 3.2vw, 13.8px);
-  }
-
-  @media (max-height: 680px) {
-    #topbar {
-      padding-top: 4px;
-      padding-bottom: 4px;
-    }
-    :root {
-      --wrap-top: 56px;
-    }
-    .hero .site-header {
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-      gap: 6px;
-    }
-    .hero .contacts {
-      gap: 3px 14px;
-      margin-top: 4px;
-      padding-top: 6px;
-    }
-    .hero .contact-row {
-      min-height: 26px;
-    }
-    .hero .profile {
-      margin-top: 8px;
-    }
-    .hero .profile-label {
-      margin-bottom: 4px;
-    }
-    .hero .profile-text {
-      line-height: 1.55;
-    }
-  }
-
-  @media (max-height: 500px) {
-    #topbar {
-      padding: 4px clamp(var(--s3), 4vw, var(--s5));
-    }
-    :root {
-      --wrap-top: 54px;
-    }
-  }
-
-  .hero .contact-row:hover {
-    transform: none;
-  }
-
-  .hero .contact-row svg {
-    flex: none;
-    width: 15px;
-    height: 15px;
-    opacity: 1;
-    color: var(--c-brand-ink);
-  }
-
-  .hero .contact-row .ct,
-  .hero .contact-row[data-copy] .ct-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  .hero .contact-row[data-copy] .ct {
-    position: static;
-    width: auto;
-    height: auto;
-    clip: auto;
-  }
-
-  .hero .contact-row .ct,
-  .hero .contact-row .ct-label,
-  .hero #vcard-btn span {
-    display: block;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    font-family: var(--f-sans);
-    font-size: 13.5px;
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--c-ink);
-  }
-
-  .hero h1 {
-    font-size: clamp(2.6rem, 11vw, 3.4rem);
-    letter-spacing: -0.01em;
-  }
-
-}
-
 /* Never let a wide child push the page past the viewport on small screens */
 @media (max-width: 860px) {
   .dashboard {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-
-
 
 .wrapper {
   min-width: 0;
@@ -2672,11 +1955,8 @@ html.scroll-reveal .dashboard > section.is-instant {
 
 .tl-date,
 .tl-item .tl-date,
-.proj-stack,
 .sg-label,
-.skills .sg-label,
-.lang-chip em,
-.proj-links a {
+.skills .sg-label {
   font-family: var(--f-sans);
   letter-spacing: 0;
   text-transform: none;
@@ -2686,42 +1966,10 @@ html.scroll-reveal .dashboard > section.is-instant {
   font-size: 13px;
 }
 
-.proj-stack {
-  font-size: 13px;
-}
-
 .skills .sg-label {
   font-size: 13.5px;
   font-weight: 700;
   color: var(--c-ink);
-}
-
-.lang-chip em {
-  font-size: 11.5px;
-}
-
-
-
-
-
-
-
-
-/* Narrow phones: the full email address still fits its column */
-@media (max-width: 380px) {
-  .hero .contacts {
-    column-gap: 10px;
-  }
-
-  .hero .contact-row {
-    gap: 6px;
-  }
-
-  .hero .contact-row .ct,
-  .hero .contact-row .ct-label,
-  .hero #vcard-btn span {
-    font-size: 12.5px;
-  }
 }
 
 /* Language menu on phones: the controls sit at the start edge, so an edge-anchored dropdown
@@ -2756,13 +2004,6 @@ html.scroll-reveal .dashboard > section.is-instant {
   
   #lang-menu .lm-item:last-child {
     border-bottom: none;
-  }
-}
-
-/* Keep the address and phone whole while profiles share the remaining rows. */
-@media (max-width: 340px) {
-  .hero .contact-row[data-copy] {
-    grid-column: 1 / -1;
   }
 }
 
@@ -2910,7 +2151,7 @@ html.scroll-reveal .dashboard > section.is-instant {
   border: 3px solid var(--c-bg);
   box-shadow: 0 0 0 1.5px var(--c-rule-2), 0 12px 28px -6px rgba(0, 0, 0, 0.2);
   margin-bottom: 0;
-  background: var(--c-surface);
+  background: var(--portrait-bg);
 }
 
 .photo-dialog .photo-close {
@@ -3224,42 +2465,36 @@ html.scroll-reveal .dashboard > section.is-instant {
 
 /* ── Opt-in portrait ──
    The photo shares the header with the identity or contacts instead of adding a separate tall block. */
-.header-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--s4);
-}
-
 .portrait {
   display: none;
 }
 
 .show-portrait .portrait {
+  position: relative;
   display: block;
-  width: clamp(150px, 12vw, 164px);
-  aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 28px;
   overflow: hidden;
-  background: var(--c-surface);
-  box-shadow: 0 0 0 1.5px var(--c-rule-2), 0 18px 36px -16px rgba(0, 0, 0, 0.35);
+  background: var(--portrait-bg);
   cursor: zoom-in;
-  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 
+/* The photo is a cut-out: it stands at the bottom, with a little air above the hair */
 .portrait img {
-  display: block;
+  position: absolute;
+  inset: auto 0 0;
   width: 100%;
-  height: 100%;
+  height: 95%;
   object-fit: cover;
-  object-position: 50% 30%;
+  object-position: 50% 0;
+  transform-origin: 50% 100%;
+  transition: transform var(--dur) var(--ease);
 }
 
-.show-portrait .portrait:hover {
-  transform: scale(1.02);
-  box-shadow: 0 0 0 2px var(--c-brand), 0 22px 40px -16px rgba(0, 0, 0, 0.4);
+@media (hover: hover) {
+  .portrait:hover img {
+    transform: scale(1.03);
+  }
 }
 
 .portrait:focus-visible {
@@ -3284,324 +2519,573 @@ html.scroll-reveal .dashboard > section.is-instant {
   color: var(--c-brand-ink);
 }
 
-.show-portrait .hero {
-  justify-content: flex-start;
+/* ── COVER ──────────────────────────────────────────
+   Name, contact and profile fill the first screen on every device, so the next title always starts below
+   it and never shows cut in half. The height counts the phone's browser bars folded (lvh): they shrink as
+   soon as you scroll, and some let the page show through. ── */
+:root {
+  --wrap-top: clamp(76px, 9vw, 104px);
+  --screen: 100vh;
+  --bars: 0px;
+  --portrait-bg: linear-gradient(180deg, #f1e4d1, #d9bd93);
 }
 
-.show-portrait .header-side {
+[data-theme="dark"] {
+  --portrait-bg: linear-gradient(180deg, #26345c, #4a5c9c);
+}
+
+@supports (height: 100lvh) {
+  :root {
+    --screen: 100lvh;
+    /* what those bars cover when the page opens: the content is centred in what is really seen */
+    --bars: calc(100lvh - 100svh);
+  }
+}
+
+.wrapper {
+  padding-top: var(--wrap-top);
+}
+
+.hero {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(var(--screen) - var(--wrap-top));
+  padding-bottom: calc(28px + var(--bars));
+  margin-bottom: 12px;
+}
+
+.hero .site-header {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "id" "contacts";
+  gap: clamp(16px, 4svh, 38px) clamp(14px, 5cqi, 44px);
+  align-items: stretch;
+  margin-bottom: clamp(18px, 4.6svh, 46px);
+  padding: 0;
+  border: 0;
+}
+
+.header-main {
+  grid-area: id;
+  min-width: 0;
+}
+
+.header-side {
   display: contents;
 }
 
-@media (min-width: 861px) {
-  .show-portrait .hero {
-    justify-content: center;
+/* The name takes one whole line, as wide as the page. Under it, the role at the start and the place in
+   the opposite corner, on the same line. */
+.header-id {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: baseline;
+}
+
+.hero h1 {
+  grid-column: 1 / -1;
+  font-size: clamp(1.9rem, min(11.7cqi, 13svh), 6rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.hero .eyebrow {
+  margin: clamp(6px, 1.7svh, 16px) 0 0;
+  font-family: var(--f-display);
+  font-size: clamp(15px, min(3.2cqi, 3.5svh), 25px);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* Place on one line, ways of working on the next */
+.hero .tagline-loc {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+  margin: 0;
+  font-size: clamp(13px, 1.95cqi, 15px);
+  line-height: 1.5;
+  text-align: end;
+  text-wrap: balance;
+}
+
+.hero .role-sep {
+  display: none;
+}
+
+/* Japanese, Chinese and Korean break between words, not between any two letters */
+:is([lang|="ja"], [lang|="zh"], [lang|="ko"]) .hero :is(.eyebrow, .tagline-loc) {
+  word-break: keep-all;
+  text-wrap: wrap;
+}
+
+.hero .profile {
+  gap: clamp(6px, 1.3svh, 12px) clamp(28px, 5vw, 56px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hero .profile-text {
+  font-size: clamp(15px, min(2.4cqi, 2.2svh), 18px);
+  line-height: 1.66;
+  text-wrap: pretty;
+}
+
+/* ── With the photo ── it stands beside name, role and place, exactly as tall as the three together */
+.show-portrait .hero .site-header {
+  grid-template-columns: minmax(0, 1fr) 32cqi;
+  grid-template-areas: "id photo" "contacts contacts";
+}
+
+.show-portrait .header-id {
+  display: block;
+}
+
+.portrait {
+  grid-area: photo;
+}
+
+.show-portrait .portrait {
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(14px, 2.6cqi, 20px);
+}
+
+.show-portrait .hero h1 {
+  font-size: clamp(1.7rem, min(11.2cqi, 11.4svh), 5.6rem);
+  line-height: 1;
+}
+
+.show-portrait .hero h1 strong {
+  display: block;
+}
+
+.show-portrait .hero .eyebrow {
+  font-size: clamp(15px, min(3cqi, 3.3svh), 23px);
+}
+
+.show-portrait .hero .tagline-loc {
+  align-items: flex-start;
+  margin-top: clamp(4px, 1.1svh, 10px);
+  text-align: start;
+}
+
+/* ── CONTACT ── one open piece in the CV's own language: thin rules like the section titles, its left
+   edge on the name's, and the addresses in the same typeface as the name. ── */
+.contacts {
+  grid-area: contacts;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--c-rule-2);
+  font-style: normal;
+}
+
+.contact-row {
+  --cell: clamp(14px, 2.6cqi, 22px);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: clamp(42px, 6.8svh, 54px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-ink);
+  font-family: var(--f-sans);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.contact-row[data-copy] {
+  grid-column: span 2;
+  gap: 13px;
+  min-height: clamp(50px, 9.4svh, 74px);
+  font-family: var(--f-display);
+  font-size: clamp(19px, 3.25cqi, 25px);
+  letter-spacing: -0.01em;
+}
+
+/* Rules: under the addresses and between neighbours */
+.contact-row:nth-child(n + 3) {
+  border-top: 1px solid var(--c-rule-2);
+}
+
+.contact-row:is(:nth-child(2), :nth-child(n + 4)) {
+  padding-inline-start: var(--cell);
+  border-inline-start: 1px solid var(--c-rule-2);
+}
+
+.contact-row svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--c-brand-ink);
+}
+
+.contact-row[data-copy] svg {
+  width: 23px;
+  height: 23px;
+}
+
+/* Email and phone show the address itself; the profiles, their name */
+.contact-row .ct-label,
+.contact-row[data-copy] .ct {
+  display: block;
+}
+
+.contact-row .ct,
+.contact-row[data-copy] .ct-label {
+  display: none;
+}
+
+/* Breaks only when a reader widens the letter spacing past the screen */
+.contact-row[data-copy] .ct {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-row .ct-short {
+  display: none;
+}
+
+/* The rule underneath turns gold, from the start edge */
+.contact-row::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--c-brand);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--dur) var(--ease);
+  pointer-events: none;
+}
+
+[dir="rtl"] .contact-row::after {
+  transform-origin: 100% 50%;
+}
+
+.contact-row:is(:active, :focus-visible)::after {
+  transform: scaleX(1);
+}
+
+.contact-row:focus-visible {
+  outline: 2px solid var(--c-brand-ink);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* A click copies the address with a mouse, and the icon says so. A finger opens the mail app or the dialler */
+.contact-row[data-copy] .cr-copy {
+  display: none;
+}
+
+@media (hover: hover) {
+  .contact-row:hover {
+    color: var(--c-brand-ink);
   }
 
-  .show-portrait .hero .site-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: clamp(28px, 4vw, 48px);
-    row-gap: 0;
-    align-items: center;
+  .contact-row:hover::after {
+    transform: scaleX(1);
   }
 
-  .show-portrait .header-main {
-    grid-column: 1;
-    grid-row: 1;
+  .contact-row[data-copy] .cr-copy {
+    display: block;
+    width: 17px;
+    height: 17px;
+    margin-inline: auto var(--cell);
+    opacity: 0.4;
+    transition: opacity var(--dur-fast) var(--ease);
   }
 
-  .show-portrait .hero h1 {
-    font-size: clamp(3.2rem, min(5.6vw, 8.5svh), 4.2rem);
-    line-height: 1.08;
+  .contact-row:nth-child(2) .cr-copy {
+    margin-inline-end: 0;
   }
 
-  .show-portrait .hero .contacts {
-    grid-column: 1;
-    grid-row: 2;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(6px, 1.2svh, 10px) clamp(16px, 2.5vw, 28px);
-    margin: clamp(14px, 2vh, 20px) 0 0 0;
-    padding: 0;
-    border: 0;
-    width: 100%;
-    align-items: center;
-  }
-
-  .show-portrait .hero .contact-row {
-    margin: 0;
-    padding: 6px 8px;
-    justify-content: flex-start;
-    max-width: 100%;
-  }
-
-  .show-portrait .portrait {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
-    width: clamp(180px, 16vw, 216px);
-    border-radius: 26px;
+  .contact-row[data-copy]:is(:hover, :focus-visible) .cr-copy {
+    opacity: 1;
   }
 }
 
+/* Phones and tablets: every space follows the height seen when the page opens (svh). That value does not
+   change while scrolling, so nothing moves when the browser folds its bars. */
 @media (max-width: 860px) {
-  .header-side {
-    display: contents;
-  }
-
-  .show-portrait .header-main,
-  .show-portrait .header-id {
-    display: contents;
-  }
-
-  .show-portrait .hero .site-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "name photo" "role photo" "location location" "contacts contacts";
-    gap: clamp(12px, 2vh, 18px) 14px;
-    align-items: start;
-  }
-
-  .show-portrait .hero h1 {
-    grid-area: name;
-    margin: 0;
-    font-size: clamp(28px, 8vw, 40px);
-    line-height: 1.1;
-  }
-
-  .show-portrait .hero .eyebrow {
-    grid-area: role;
-    order: 0;
-    margin: 0;
-    font-size: 13.5px;
-    line-height: 1.4;
-  }
-
-  .show-portrait .hero .tagline-loc {
-    grid-area: location;
-    margin: 0;
-  }
-
-  .show-portrait .portrait {
-    grid-area: photo;
-    width: clamp(92px, 25vw, 120px);
-    align-self: start;
-    border-radius: 20px;
-  }
-
-  .show-portrait .hero .contacts {
-    display: grid;
-    grid-area: contacts;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(6px, 1.4vh, 12px) 16px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-width: 0;
-  }
-
-  .show-portrait .hero .contact-row {
-    min-height: 34px;
-    max-width: 100%;
-  }
-
-  .show-portrait .hero .contact-row .ct,
-  .show-portrait .hero .contact-row .ct-label,
-  .show-portrait .hero #vcard-btn span {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    word-break: normal;
-    min-width: 0;
-    font-size: clamp(12px, 3.1vw, 13.5px);
-  }
-}
-
-@media (max-width: 380px) {
-  .hero .site-header {
-    padding-bottom: 8px;
-    margin-bottom: 8px;
-  }
-
-  .hero .profile {
-    margin-top: 0;
-  }
-
-  .show-portrait .hero .contact-row[data-copy] {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-height: 500px) and (min-width: 481px) {
-  .hero .site-header {
-    padding-bottom: 4px;
-    margin-bottom: 6px;
-    gap: 6px;
-  }
-  .header-main h1 {
-    font-size: clamp(24px, 5vh, 28px);
-    margin-bottom: 2px;
-  }
-  .header-main .tagline-loc {
-    margin-top: 2px;
-  }
-  .show-portrait .portrait {
-    width: 120px;
-    border-radius: 20px;
-  }
-}
-
-@media (max-height: 500px) and (max-width: 860px) {
-  .show-portrait .portrait {
-    width: 88px;
-  }
-}
-
-@media (max-height: 500px) and (max-width: 860px) {
   :root {
-    --wrap-top: 54px;
+    --wrap-top: clamp(56px, 11.3svh - 4px, 76px);
   }
 
   #topbar {
-    padding: 4px clamp(var(--s3), 4vw, var(--s5));
+    padding-block: clamp(4px, 3.4svh - 14px, 8px);
   }
 
   .hero {
-    padding-top: 0;
+    padding-bottom: calc(clamp(12px, 8svh - 32px, 28px) + var(--bars));
   }
 
-  .show-portrait .hero .site-header {
-    gap: 4px 12px;
-    padding-bottom: 4px;
-    margin-bottom: 4px;
-  }
-
-  .show-portrait .hero .contacts {
-    gap: 2px 12px;
-  }
-
-  .show-portrait .hero .contact-row {
-    min-height: 24px;
-  }
-
-  .show-portrait .hero .profile {
-    margin-top: 0;
-  }
-}
-
-@media (max-height: 500px) and (min-width: 600px) and (max-width: 860px) {
-  .hero .site-header .contacts,
-  .show-portrait .hero .contacts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2px 12px;
-    grid-column: 1 / -1;
-  }
-
-  .hero .contact-row:not([data-copy]) .ct {
+  /* "Save contact" loses its second word, so it never needs a second line */
+  .contact-row .ct-long {
     display: none;
   }
 
-  .hero .contact-row:not([data-copy]) .ct-label {
+  .contact-row .ct-short {
     display: block;
   }
 }
 
-/* ── Plain-text stacks and skills: one line of words, no boxes ── */
-.proj-stack {
-  display: block;
-  margin: 3px 0 8px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--c-ink-3);
+/* Phones: one column, everything from the same edge; contact in four comfortable rows */
+@media (max-width: 600px) {
+  .header-id {
+    display: block;
+  }
+
+  .hero .eyebrow {
+    font-size: clamp(15px, 5cqi, 24px);
+  }
+
+  .hero .tagline-loc {
+    align-items: flex-start;
+    margin-top: clamp(3px, 0.8svh, 8px);
+    font-size: clamp(13px, 3.6cqi, 14.5px);
+    text-align: start;
+  }
+
+  .hero .profile-label {
+    font-size: 1.25rem;
+  }
+
+  .hero .profile-text {
+    font-size: clamp(15px, 3.8vw, 16.5px);
+    line-height: 1.52;
+  }
+
+  .show-portrait .hero .site-header {
+    grid-template-columns: minmax(0, 1fr) 38cqi;
+    gap: clamp(12px, 3svh, 28px) 4cqi;
+    margin-bottom: clamp(14px, 3.5svh, 40px);
+  }
+
+  .show-portrait .hero h1 {
+    font-size: clamp(1.6rem, min(10.4cqi, 6.6svh), 4rem);
+  }
+
+  .show-portrait .hero .eyebrow {
+    font-size: clamp(13px, 4.3cqi, 22px);
+    text-wrap: wrap;
+  }
+
+  .contacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-row,
+  .contact-row[data-copy] {
+    gap: 12px;
+    min-height: clamp(38px, 6.6svh, 50px);
+  }
+
+  .show-portrait .contact-row {
+    min-height: clamp(38px, 6svh, 50px);
+  }
+
+  .contact-row[data-copy] {
+    grid-column: 1 / -1;
+    font-size: clamp(18px, 5.2cqi, 21px);
+  }
+
+  .contact-row[data-copy] svg:first-child {
+    width: 21px;
+    height: 21px;
+  }
+
+  /* Icons in one column, texts in another */
+  .contact-row svg:first-child {
+    box-sizing: content-box;
+    padding-inline: 1.5px;
+  }
+
+  .contact-row[data-copy] svg:first-child {
+    padding-inline: 0;
+  }
+
+  .contact-row:nth-child(2) {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--c-rule-2);
+  }
+
+  .contact-row:nth-child(5) {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .contact-row[data-copy] .cr-copy {
+    margin-inline-end: 0;
+  }
 }
 
-.proj-stack {
+/* Small phones: the paragraph under the contact speaks for itself, and it fits without its label */
+@media (max-height: 630px) and (max-width: 600px) {
+  .hero .profile-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Phones held sideways */
+@media (max-height: 500px) {
+  .hero .site-header {
+    row-gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .hero .eyebrow {
+    margin-top: 2px;
+    font-size: 15px;
+  }
+
+  .hero .tagline-loc {
+    margin-top: 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .show-portrait .hero .site-header {
+    grid-template-columns: minmax(0, 1fr) 116px;
+  }
+
+  .show-portrait .hero h1 strong {
+    display: inline;
+  }
+
+  .show-portrait .hero h1 {
+    font-size: 2.25rem;
+  }
+
+  .hero .profile-text {
+    line-height: 1.5;
+  }
+
+  .contact-row,
+  .contact-row[data-copy] {
+    min-height: 34px;
+    font-size: 14px;
+  }
+
+  .contact-row[data-copy] {
+    font-size: 17px;
+  }
+
+  .contact-row[data-copy] svg:first-child {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-height: 500px) and (max-width: 860px) {
+  #topbar {
+    padding: 4px clamp(var(--s3), 4vw, var(--s5));
+  }
+}
+
+/* ── PROJECTS ── personal projects and client work share one row: the title with its buttons on
+   the same line, the stack, then one or two short facts. A hairline separates the rows, as in the
+   contact band. DOM order stays title → stack → facts → links for parsers and screen readers. ── */
+.client-list {
+  list-style: none;
+  margin-top: 14px;
+}
+
+.proj-item {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 6px;
-  margin: 5px 0 8px;
+  column-gap: 16px;
+  padding-block: 18px 20px;
 }
 
-.proj-stack .stack-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 7px;
-  border-radius: 4px;
-  background: var(--c-surface-2, rgba(0, 0, 0, 0.03));
-  border: 1px solid var(--c-rule-2);
-  font-family: var(--f-sans);
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--c-brand-ink);
-  line-height: 1.4;
-  white-space: nowrap;
+.proj-item + .proj-item {
+  border-top: 1px solid var(--c-rule);
 }
 
-[data-theme="dark"] .proj-stack .stack-tag {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.08);
-  color: var(--c-ink-2);
+.sec-title + .proj-item,
+.client:first-child {
+  padding-top: 0;
 }
 
-.sg-list {
+.proj-item:last-child {
+  padding-bottom: 0;
+}
+
+.proj-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--c-ink);
+}
+
+.proj-stack {
+  order: 2;
+  flex: 1 0 100%;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
+  gap: 5px 6px;
+  margin: 7px 0 9px;
 }
 
+.stack-tag,
 .sg-list .sk {
   display: inline-flex;
   align-items: center;
-  padding: 1px 7px;
-  border-radius: 4px;
-  font-size: 11.5px;
-  line-height: 1.4;
-  white-space: nowrap;
-  background: var(--c-surface-2, rgba(0, 0, 0, 0.03));
+  padding: 1px 8px;
   border: 1px solid var(--c-rule-2);
-  color: var(--c-ink-2);
+  border-radius: 5px;
+  background: var(--c-surface-2, rgba(0, 0, 0, 0.03));
+  font-family: var(--f-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
 }
 
-.sg-list strong.sk {
-  font-weight: 600;
-  color: var(--c-ink);
-  background: var(--c-surface-3, rgba(0, 0, 0, 0.06));
-  border-color: var(--c-rule);
+.stack-tag {
+  color: var(--c-brand-ink);
 }
 
-[data-theme="dark"] .sg-list .sk {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.08);
-  color: var(--c-ink-2);
-}
-
-[data-theme="dark"] .sg-list strong.sk {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.15);
-  color: var(--c-ink);
-}
-
-[dir="rtl"] .sg-list,
-[dir="rtl"] .proj-stack {
-  direction: ltr;
-  unicode-bidi: isolate;
-  text-align: right;
-}
-
-.skills .skill-group {
-  align-items: baseline;
-}
-
-/* Projects: two one-line facts instead of a paragraph */
+.proj-desc,
 .proj-points {
   order: 3;
   flex: 1 0 100%;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--c-ink-2);
+}
+
+/* On paper the sentence follows a colon; on screen it stands on its own line */
+.client .proj-desc::first-letter {
+  text-transform: uppercase;
+}
+
+.proj-points {
   list-style: none;
   display: grid;
   gap: 4px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--c-ink-2);
 }
 
 .proj-points li {
@@ -3619,3 +3103,122 @@ html.scroll-reveal .dashboard > section.is-instant {
   border-radius: 50%;
   background: var(--c-brand);
 }
+
+/* The first button is the one to press; the second stays quiet next to it, or under it if the text needs the room */
+.proj-links {
+  order: 1;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+
+.pill-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 14px;
+  border: 1px solid var(--c-ink);
+  border-radius: 999px;
+  background: var(--c-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--c-bg);
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+
+.pill-link + .pill-link {
+  border-color: var(--c-rule-2);
+  background: transparent;
+  color: var(--c-ink);
+}
+
+.pill-link:hover,
+.pill-link:focus-visible {
+  border-color: var(--c-brand);
+  background: var(--c-brand);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--c-key-bdr);
+}
+
+.pill-link:active {
+  transform: scale(0.96);
+  transition-duration: 80ms;
+}
+
+.pl-icon {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 600px) {
+  .proj-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .proj-name,
+  .proj-stack,
+  .proj-desc,
+  .proj-points {
+    flex: none;
+    width: 100%;
+  }
+
+  .proj-links {
+    order: 4;
+    margin: 12px 0 0;
+  }
+
+  .pill-link {
+    min-height: 34px;
+  }
+}
+
+.sg-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.sg-list .sk {
+  color: var(--c-ink-2);
+}
+
+.sg-list strong.sk {
+  font-weight: 600;
+  color: var(--c-ink);
+  background: var(--c-surface-3, rgba(0, 0, 0, 0.06));
+  border-color: var(--c-rule);
+}
+
+[data-theme="dark"] .stack-tag,
+[data-theme="dark"] .sg-list .sk {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: var(--c-ink-2);
+}
+
+[data-theme="dark"] .sg-list strong.sk {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: var(--c-ink);
+}
+
+[dir="rtl"] :is(.stack-tag, .sk) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.skills .skill-group {
+  align-items: baseline;
+}
+

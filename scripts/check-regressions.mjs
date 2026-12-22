@@ -75,7 +75,7 @@ const config = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'));
 const pdfCache = config.headers.find(rule => rule.source === '/pdf/(.*)').headers.find(h => h.key === 'Cache-Control').value;
 assert.match(pdfCache, /must-revalidate/);
 assert.doesNotMatch(pdfCache, /immutable/);
-assert.match(loadTranslations().T.es.letter_web_p2, /comprobaciones automáticas de accesibilidad/);
+assert.match(loadTranslations().T.es.letter_web_p2, /pruebas automáticas de accesibilidad/);
 const missingPortrait = spawnSync(process.execPath, [join(ROOT, 'scripts/generate-headshot.mjs')], { encoding: 'utf8' });
 assert.notEqual(missingPortrait.status, 0);
 assert.match(missingPortrait.stderr, /Usage:/);
@@ -131,7 +131,8 @@ try {
       }
     });</script>`, { waitUntil: 'domcontentloaded' });
   const frame = page.frames().find(frame => frame !== page.mainFrame());
-  await frame.waitForFunction(() => !document.documentElement.classList.contains('cv-loading'));
+  // The frame may still be the blank page it starts as: wait for the CV itself, then for its first paint
+  await frame.waitForFunction(() => document.querySelector('.site-header h1') && !document.documentElement.classList.contains('cv-loading'));
   await page.waitForFunction(() => window.readyMessages === 1);
   assert.equal(await frame.evaluate(() => document.readyState), 'interactive', 'the host must know the CV is ready before slow resources finish');
   releaseImage();

@@ -4,6 +4,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.7.0] - 2026-12-22
+
+### Changed
+- **First screen redesigned.** Name as large as the page allows, then the role, and the place in the opposite corner (under the role on phones). The list of technologies under the name is gone: it is in the skills section. With the photo on, the portrait is as tall as name, role and place together and sits on a warm backdrop, about twice as big as before.
+- **"Experiencia profesional" always starts below the first screen**, with and without the photo, on phones, tablets and desktop. The layout check fails if the title shows.
+- **Role is "Full Stack & DevSecOps Developer"** in the 23 languages, page metadata, social card and vCard. The evidence is in the page: a line in Recordatorios Élite about its pipeline (tests, dependency review, CodeQL, Gitleaks) and both tools in the skills.
+- **Contact details are one open piece** in the CV's own style: email and phone large, the profiles underneath. A mouse click copies the address; a tap opens the mail app or the dialler.
+- Client projects are a list with their stack, one sentence, the live site and the case study in the portfolio.
+- Profile, experience, projects and cover letter are shorter and plainer in the 23 languages.
+- Languages and the course share the left edge and text size of the other sections; on phones each language is a row.
+- Social card without a photo.
+
+### Fixed
+- Changing the theme twice in a row could crash the tab in Chrome (two view transitions at once). Visitors who prefer reduced motion no longer get the circular reveal.
+- Pulling down at the very top no longer drags the page.
+- With wide text spacing, the email and the project buttons went past the edge of a 320 px screen.
+- In Arabic, the separators in the printed languages row and the punctuation of the course line were on the wrong side.
+- S3 removed from Recordatorios Élite: the app no longer uses it.
+
+### Tooling
+- The PDF build, accessibility, layout and web checks run several pages at once, each with its own stored preferences.
+- New check: the text written in index.html is the Spanish copy.
+
 ## [2.6.0] - 2026-12-19
 
 ### Changed

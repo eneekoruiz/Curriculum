@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { PDFDocument, PDFName } from 'pdf-lib';
-import { ROOT, PRINT_VIEWPORT, VARIANTS, variantName, loadTranslations, pdfPath, startServer, launch, pdfText } from './lib.mjs';
+import { ROOT, PRINT_VIEWPORT, VARIANTS, variantName, loadTranslations, pdfPath, startServer, launch, pdfText, pool } from './lib.mjs';
 
 const CHECK = process.argv.includes('--check');
 const { T, M, langs } = loadTranslations();
@@ -66,8 +66,8 @@ async function renderOnePage(page, { letter }) {
   }
 }
 
-const KEYWORDS = ['Full Stack Developer', 'Software Engineer', 'Full Stack', 'React', 'TypeScript', 'JavaScript', 'Node.js', 'Next.js',
-  'PostgreSQL', 'Supabase', 'Firebase', 'Git', 'UPV/EHU', 'English C1', 'Basque C1'];
+const KEYWORDS = ['Full Stack Developer', 'Web Developer', 'Full Stack', 'DevSecOps', 'CI/CD', 'React', 'TypeScript', 'JavaScript', 'Node.js', 'Next.js',
+  'PostgreSQL', 'Supabase', 'Firebase', 'Docker', 'GitHub Actions', 'Git', 'UPV/EHU', 'English C1', 'Basque C1'];
 
 /** The rules a PDF must meet for ATS parsers. Returns a list of failures. */
 function atsProblems(lang, { pages, text: fullText }, { letter }) {
@@ -130,7 +130,7 @@ if (CHECK && committedSource !== sourceHash()) {
 
 try {
   if (!CHECK) await mkdir(join(ROOT, 'pdf'), { recursive: true });
-  for (const lang of langs) {
+  const results = await pool(langs, async lang => {
     const page = await context.newPage();
     await page.goto(`${origin}/?pdf=1&lang=${lang}&theme=light`, { waitUntil: 'networkidle' });
     await page.emulateMedia({ media: 'print' });
@@ -138,15 +138,15 @@ try {
     const title = await page.title();
     const problems = [];
     const summary = [];
-    fits[lang] = {};
+    const fit = {};
 
     for (const variant of VARIANTS) {
       const name = variantName(variant) || 'base';
       await setVariant(page, variant);
       const { buffer: raw, zoom, role, roleWrapped, letterZoom: letterFit } = await renderOnePage(page, variant);
       // What Ctrl+P needs (print-zoom.js): the CV's scale per photo option, and the letter's own scale
-      fits[lang][variant.photo ? 'photo' : 'nophoto'] = { zoom, role };
-      if (variant.letter && variant.photo) fits[lang].letter = letterFit || 1;
+      fit[variant.photo ? 'photo' : 'nophoto'] = { zoom, role };
+      if (variant.letter && variant.photo) fit.letter = letterFit || 1;
       summary.push(`${zoom.toFixed(2)}${letterFit ? `/${letterFit.toFixed(2)}` : ''}`);
 
       const creator = `eneko-cv build-pdfs ${sourceHash()} ${lang}${variantName(variant)}`;
@@ -178,8 +178,13 @@ try {
     await page.close();
 
     console.log(`${lang}  zoom ${summary.join(' · ')}  ${problems.length ? '✗ ' + problems.join('; ') : '✓'}`);
-    if (problems.length) failures.push(lang);
-  }
+    return { fit, failed: problems.length > 0 };
+  });
+  // In the order of the language list, so print-zoom.js never depends on which page finished first
+  results.forEach(({ fit, failed }, i) => {
+    fits[langs[i]] = fit;
+    if (failed) failures.push(langs[i]);
+  });
 
   if (!CHECK) {
     await writeFile(join(ROOT, 'print-zoom.js'),

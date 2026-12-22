@@ -1,5 +1,6 @@
 // Checks the live page in a real browser:
 //  - every language has exactly the same translation keys and the HTML uses no missing key
+//  - the text written in index.html (what search engines and people without JavaScript read) is the Spanish copy
 //  - first screen: the profile is seen in full (12 viewports)
 //  - no horizontal overflow on phones, no JavaScript errors
 //  - the visitor's browser language is picked up (unsupported ones fall back to English)
@@ -10,7 +11,7 @@
 //    and a plain download offers the cover-letter variant
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, VARIANTS, variantName, loadTranslations, startServer, launch, pdfText } from './lib.mjs';
+import { ROOT, VARIANTS, variantName, loadTranslations, startServer, launch, newContext, pool, pdfText } from './lib.mjs';
 
 const failures = [];
 const fail = (message) => { failures.push(message); console.log(`✗ ${message}`); };
@@ -26,6 +27,10 @@ const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
 for (const key of new Set([...html.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1]))) {
   if (!(key in T.es)) fail(`index.html uses missing key "${key}"`);
 }
+const unescape = text => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\u00a0/g, ' ').trim();
+for (const [, key, text] of html.matchAll(/data-i18n="([^"]+)"[^>]*>([^<]*)</g)) {
+  if (!key.startsWith('aria_') && T.es[key] && unescape(text) !== unescape(T.es[key])) fail(`index.html: the text of "${key}" is not the Spanish one (${unescape(text).slice(0, 50)}…)`);
+}
 console.log(`translations: ${Object.keys(T).length} languages checked`);
 
 // ── Browser checks ─────────────────────────────────────────────
@@ -35,8 +40,9 @@ const VIEWPORTS = [[1920, 1080], [1920, 890], [1536, 730], [1440, 800], [1366, 6
 const { server, origin } = await startServer();
 const { browser, context } = await launch();
 try {
-  for (const [width, height] of VIEWPORTS) {
-    const page = await context.newPage();
+  await pool(VIEWPORTS, async ([width, height]) => {
+    const own = await newContext(browser);
+    const page = await own.newPage();
     await page.setViewportSize({ width, height });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -54,8 +60,8 @@ try {
     if (m.profileBottom > height) fail(`${label}: profile cut by the fold (bottom ${Math.round(m.profileBottom)})`);
     if (m.wrapperWidth > width + 1) fail(`${label}: page wider than the viewport (${Math.round(m.wrapperWidth)}px)`);
     if (errors.length) fail(`${label}: JavaScript errors: ${errors.join(' | ')}`);
-    await page.close();
-  }
+    await own.close();
+  });
   console.log(`first screen: ${VIEWPORTS.length} viewports checked`);
 
   for (const [locale, expected] of [['fr-FR', 'fr'], ['de-DE', 'de'], ['fi-FI', 'en'], ['es-ES', 'es']]) {
@@ -98,8 +104,8 @@ try {
 
   // ── Cover letter + PDF options ──
   // (a fresh browser context each time: the chosen options are remembered in localStorage)
-  for (const lang of ['es', 'en', 'ar']) {
-    const fresh = await browser.newContext({ acceptDownloads: true });
+  await pool(['es', 'en', 'ar'], async lang => {
+    const fresh = await newContext(browser, { acceptDownloads: true });
     const page = await fresh.newPage();
     await page.setViewportSize({ width: 1366, height: 800 });
     await page.goto(`${origin}/?lang=${lang}`, { waitUntil: 'networkidle' });
@@ -151,34 +157,32 @@ try {
     const [quick] = await Promise.all([page.waitForEvent('download'), page.click('#print-btn')]);
     if (quick.suggestedFilename() !== expectedName) fail(`PDF button (${lang}): downloaded "${quick.suggestedFilename()}" without asking, expected ${expectedName}`);
     await fresh.close();
-  }
+  });
 
   // Ctrl+P in every variant stays within its pages: the CV on one, the letter before it on another
-  for (const lang of ['es', 'de', 'ru', 'ar']) {
-    for (const variant of VARIANTS) {
-      const fresh = await browser.newContext();
-      const page = await fresh.newPage();
-      await page.setViewportSize({ width: 1366, height: 800 });
-      await page.goto(`${origin}/?lang=${lang}`, { waitUntil: 'networkidle' });
-      await page.waitForFunction(() => !document.documentElement.classList.contains('cv-loading'));
-      await page.evaluate(({ photo, letter }) => {
-        document.getElementById('print-opts-btn').click();
-        for (const [id, wanted] of [['opt-photo', photo], ['opt-letter', letter]]) {
-          const box = document.getElementById(id);
-          if (box.checked !== wanted) box.click();
-        }
-        document.getElementById('print-dialog').close();
-        window.dispatchEvent(new Event('beforeprint'));
-      }, variant);
-      const { pages, text } = await pdfText(await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true }));
-      const expected = variant.letter ? 2 : 1;
-      if (pages !== expected) fail(`Ctrl+P (${lang}${variantName(variant)}): ${pages} pages, expected ${expected}`);
-      // The letter repeats the contact line in its header: the email shows up twice with it, once without
-      const emails = text.split('eneekoruiz@gmail.com').length - 1;
-      if (emails !== (variant.letter ? 2 : 1)) fail(`Ctrl+P (${lang}${variantName(variant)}): the email appears ${emails} times, so the letter is ${variant.letter ? 'missing' : 'present though not chosen'}`);
-      await fresh.close();
-    }
-  }
+  await pool(['es', 'de', 'ru', 'ar'].flatMap(lang => VARIANTS.map(variant => ({ lang, variant }))), async ({ lang, variant }) => {
+    const fresh = await newContext(browser);
+    const page = await fresh.newPage();
+    await page.setViewportSize({ width: 1366, height: 800 });
+    await page.goto(`${origin}/?lang=${lang}`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => !document.documentElement.classList.contains('cv-loading'));
+    await page.evaluate(({ photo, letter }) => {
+      document.getElementById('print-opts-btn').click();
+      for (const [id, wanted] of [['opt-photo', photo], ['opt-letter', letter]]) {
+        const box = document.getElementById(id);
+        if (box.checked !== wanted) box.click();
+      }
+      document.getElementById('print-dialog').close();
+      window.dispatchEvent(new Event('beforeprint'));
+    }, variant);
+    const { pages, text } = await pdfText(await page.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true }));
+    const expected = variant.letter ? 2 : 1;
+    if (pages !== expected) fail(`Ctrl+P (${lang}${variantName(variant)}): ${pages} pages, expected ${expected}`);
+    // The letter repeats the contact line in its header: the email shows up twice with it, once without
+    const emails = text.split('eneekoruiz@gmail.com').length - 1;
+    if (emails !== (variant.letter ? 2 : 1)) fail(`Ctrl+P (${lang}${variantName(variant)}): the email appears ${emails} times, so the letter is ${variant.letter ? 'missing' : 'present though not chosen'}`);
+    await fresh.close();
+  });
 
   // ── Phone top bar: language · PDF (one tap) · menu ──
   {

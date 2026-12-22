@@ -160,6 +160,12 @@ h1 strong {
   color: var(--ink-3);
 }
 
+.tagline-loc .role-sep {
+  margin: 0;
+  color: inherit;
+  opacity: 1;
+}
+
 .contacts {
   grid-area: contacts;
   display: flex;
@@ -394,12 +400,12 @@ h1 strong {
   flex: 1 1 0;
   margin: 0;
   padding: 0 4mm;
-  border-left: .5pt solid var(--rule);
+  border-inline-start: .5pt solid var(--rule);
 }
 
 .lang-chip:first-child {
-  padding-left: 0;
-  border-left: 0;
+  padding-inline-start: 0;
+  border-inline-start: 0;
 }
 
 .lang-name {
@@ -689,6 +695,46 @@ h1,
   padding-inline-start: 4.4mm;
   font-size: 9.1pt;
   color: var(--ink-2);
+}
+
+/* ── Client work: one paragraph per client — name (stack): sentence ── */
+.client-list {
+  list-style: none;
+  margin: .8mm 0 0;
+  padding: 0;
+  font-size: 9.1pt;
+  color: var(--ink-2);
+}
+
+.client {
+  display: block;
+  margin-bottom: .5mm;
+}
+
+.client .proj-name,
+.client .proj-stack,
+.client .proj-desc {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+}
+
+/* The words flow with the paragraph (right to left in Arabic) instead of being an isolated block */
+[dir="rtl"] .client .proj-stack {
+  direction: inherit;
+  unicode-bidi: normal;
+}
+
+.client .stack-tag {
+  unicode-bidi: isolate;
+}
+
+.client .proj-stack::before {
+  content: '(';
+}
+
+.client .proj-stack::after {
+  content: '):';
 }
 
 /* Room for the longest group label on one line */

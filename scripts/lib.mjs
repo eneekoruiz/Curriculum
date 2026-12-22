@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { availableParallelism } from 'node:os';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -71,29 +72,52 @@ export async function startServer({ headers = {} } = {}) {
   return { server, origin: `http://127.0.0.1:${server.address().port}` };
 }
 
+const fontCache = new Map();
+
 /**
- * Chromium + a context. With CV_FONTS_VIA_CURL=1, Google Fonts requests are fetched with curl
- * (for sandboxes whose TLS proxy the browser does not trust); CI fetches them directly.
+ * A browser context of its own: preferences (theme, photo, letter) are not shared with any other one.
+ * With CV_FONTS_VIA_CURL=1, Google Fonts requests are fetched with curl (for sandboxes whose TLS proxy
+ * the browser does not trust); CI fetches them directly.
  */
-export async function launch(contextOptions = {}) {
-  // CV_CHROMIUM_PATH: use a preinstalled Chromium instead of Playwright's bundled one
-  const browser = await chromium.launch(process.env.CV_CHROMIUM_PATH ? { executablePath: process.env.CV_CHROMIUM_PATH } : {});
+export async function newContext(browser, contextOptions = {}) {
   const context = await browser.newContext(contextOptions);
   if (process.env.CV_FONTS_VIA_CURL === '1') {
-    const cache = new Map();
     await context.route(/fonts\.(googleapis|gstatic)\.com/, async route => {
       const url = route.request().url();
-      if (!cache.has(url)) {
-        cache.set(url, execFileSync('curl', ['-sS', '-A', 'Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0', url], { maxBuffer: 1 << 26 }));
+      if (!fontCache.has(url)) {
+        fontCache.set(url, execFileSync('curl', ['-sS', '-A', 'Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0', url], { maxBuffer: 1 << 26 }));
       }
       await route.fulfill({
-        body: cache.get(url),
+        body: fontCache.get(url),
         contentType: url.includes('googleapis') ? 'text/css' : 'font/woff2',
         headers: { 'access-control-allow-origin': '*' }
       });
     });
   }
-  return { browser, context };
+  return context;
+}
+
+/** Chromium + a first context. */
+export async function launch(contextOptions = {}) {
+  // CV_CHROMIUM_PATH: use a preinstalled Chromium instead of Playwright's bundled one
+  const browser = await chromium.launch(process.env.CV_CHROMIUM_PATH ? { executablePath: process.env.CV_CHROMIUM_PATH } : {});
+  return { browser, context: await newContext(browser, contextOptions) };
+}
+
+/**
+ * Runs `work` over `items`, a few at a time, and resolves to the results in the order of `items`.
+ * CV_JOBS sets how many (default: one per CPU core, up to 4).
+ */
+export async function pool(items, work, jobs = Number(process.env.CV_JOBS) || Math.min(4, availableParallelism())) {
+  const results = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(jobs, items.length) }, async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await work(items[index], index);
+    }
+  }));
+  return results;
 }
 
 /** Plain text of every page of a PDF, in content-stream order (what ATS parsers read). */

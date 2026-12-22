@@ -37,6 +37,9 @@ const safeStorage = {
   }
 };
 
+/** The headline carries a no-break space so its last words stay together on screen; elsewhere it is a plain one. */
+const plainSpaces = (text) => text.replace(/\u00a0/g, ' ');
+
 /**
  * Applies the visual theme (light/dark) to the document and updates relevant meta tags and favicon.
  * @param {boolean} isDarkTheme 
@@ -78,6 +81,12 @@ const applyTheme = (isDarkTheme, animate = true) => {
 
 /* ── INTERNATIONALIZATION (i18n) ENGINE ───────────────────────── */
 
+/** On a touch screen an address is something you tap to write or call; with a mouse, something you copy. */
+const opensAddresses = () => window.matchMedia('(hover: none)').matches;
+
+/** What the address links are called where a tap opens them instead of copying. */
+const TOUCH_LABELS = { aria_copy_email: 'ct_email', aria_copy_phone: 'ct_phone' };
+
 /**
  * Dynamically applies translations to elements with data-i18n attributes.
  * Updates HTML attributes, search engine tags and the footer copyright year.
@@ -96,7 +105,8 @@ const applyTranslations = (langCode, activeMenuCode = langCode) => {
   // Translate all text elements and accessibility tags
   document.querySelectorAll('[data-i18n]').forEach(element => {
     const translationKey = element.getAttribute('data-i18n');
-    let translatedValue = translations[translationKey] ?? T.en[translationKey];
+    const textKey = (opensAddresses() && TOUCH_LABELS[translationKey]) || translationKey;
+    const translatedValue = translations[textKey] ?? T.en[textKey];
     
     if (translatedValue !== undefined) {
       
@@ -114,7 +124,7 @@ const applyTranslations = (langCode, activeMenuCode = langCode) => {
   // Global layout language configuration
   html.setAttribute('lang', langCode);
   html.setAttribute('dir', metadata.dir);
-  document.title = `Eneko Ruiz Mollón — ${translations.eyebrow || T.en.eyebrow}`;
+  document.title = `Eneko Ruiz Mollón — ${plainSpaces(translations.eyebrow || T.en.eyebrow)}`;
   
   const langLabel = document.getElementById('lang-label');
   if (langLabel) {
@@ -439,12 +449,11 @@ window.toggleTheme = (event) => {
   const isCurrentlyDark = html.getAttribute('data-theme') === 'dark';
   const targetTheme = !isCurrentlyDark;
 
-  if (activeThemeTransition && typeof activeThemeTransition.skipTransition === 'function') {
-    try { activeThemeTransition.skipTransition(); } catch (e) {}
-  }
-
-  if (!document.startViewTransition) {
-    applyTheme(targetTheme, true);
+  // While the previous reveal is still running, just change the theme: starting a second view
+  // transition on top of the first one can crash the tab in Chrome.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || activeThemeTransition || calm) {
+    applyTheme(targetTheme, !activeThemeTransition);
     return;
   }
 
@@ -639,18 +648,18 @@ const showCopyTip = (anchorElement, message) => {
 };
 
 /**
- * Copy click handler for phone, email, and copyable links.
- * @param {MouseEvent} event 
+ * Click on the email or the phone. They are real mailto:/tel: links: a tap on a phone opens the mail app
+ * or the dialler, as anyone expects; with a mouse the click copies the address instead.
+ * @param {MouseEvent} event
  */
 const handleCopy = async (event) => {
   const copyButton = event.currentTarget;
   const textToCopy = copyButton.getAttribute('data-copy');
   
-  if (!textToCopy) {
+  if (!textToCopy || opensAddresses()) {
     return;
   }
 
-  // Email/phone are real mailto:/tel: links (clickable in the PDF); on the web a click copies instead.
   event.preventDefault();
 
   try {
@@ -670,15 +679,19 @@ const handleCopy = async (event) => {
  * Generates and downloads a vCard file.
  */
 const handleVCardDownload = () => {
-  const vcardData = `BEGIN:VCARD
-VERSION:3.0
-N:Ruiz Mollón;Eneko;;;
-FN:Eneko Ruiz Mollón
-ORG:Software Engineer
-EMAIL;TYPE=INTERNET:eneekoruiz@gmail.com
-TEL;TYPE=CELL:+34600025161
-URL:https://eneko-ruiz.vercel.app
-END:VCARD`;
+  const vcardData = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    'N:Ruiz Mollón;Eneko;;;',
+    'FN:Eneko Ruiz Mollón',
+    `TITLE:${plainSpaces((T[currentLang] || T.en).eyebrow)}`,
+    'EMAIL;TYPE=INTERNET:eneekoruiz@gmail.com',
+    'TEL;TYPE=CELL:+34600025161',
+    'URL:https://eneko-ruiz.vercel.app',
+    'X-SOCIALPROFILE;TYPE=linkedin:https://linkedin.com/in/eneekoruiz',
+    'X-SOCIALPROFILE;TYPE=github:https://github.com/eneekoruiz',
+    'END:VCARD'
+  ].join('\r\n');
 
   const blob = new Blob([vcardData], { type: 'text/vcard;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -690,21 +703,11 @@ END:VCARD`;
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
   
-  const copyOkMessage = T[currentLang]?.copy_ok || 'Guardado!';
-  showCopyTip(document.getElementById('vcard-btn'), copyOkMessage);
+  showCopyTip(document.getElementById('vcard-btn'), (T[currentLang] || T.en).vcard_ok);
 };
 
-
-
 /**
- * Safety net for PDF export: with print media active and an A4-wide viewport,
- * sizes the CV to fill a single page: grows it (up to +12%) when there is room,
- * shrinks it when a language runs long.
- * Printable area = A4 minus the @page margins in print.css (13mm sides, 10mm + 9mm).
- * @returns {number} the zoom factor applied
- */
-/**
- * The role line ("Software Engineer · Full Stack Developer") must stay on one line in the PDF:
+ * The role line ("Full Stack & DevSecOps Developer") must stay on one line in the PDF:
  * shrink it until it does. Longer languages need it, and the page fit below rescales everything,
  * so whether it wraps depends on the zoom and the browser: it is measured, not guessed.
  */
@@ -743,6 +746,13 @@ window.fitLetterToOnePage = () => {
   return zoom;
 };
 
+/**
+ * Safety net for PDF export: with print media active and an A4-wide viewport,
+ * sizes the CV to fill a single page: grows it (up to +12%) when there is room,
+ * shrinks it when a language runs long.
+ * Printable area = A4 minus the @page margins in print.css (13mm sides, 10mm + 9mm).
+ * @returns {number} the zoom factor applied
+ */
 window.fitPrintToOnePage = () => {
   const wrapper = document.querySelector('.wrapper');
   if (!wrapper) {

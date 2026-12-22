@@ -3,7 +3,7 @@
 // and each dialog (photo, cover letter, PDF options) open.
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
-import { startServer, launch, loadTranslations } from './lib.mjs';
+import { startServer, launch, loadTranslations, newContext, pool } from './lib.mjs';
 
 const CASES = [
   ['es', 'light', { width: 1366, height: 800 }], ['es', 'dark', { width: 1366, height: 800 }],
@@ -13,7 +13,16 @@ const CASES = [
 ];
 
 const { server, origin } = await startServer();
-const { browser, context } = await launch({ reducedMotion: 'reduce' });
+const { browser } = await launch();
+// Each case gets its own context: preferences are stored, and cases running side by side must not share them
+const inOwnPage = async work => {
+  const context = await newContext(browser, { reducedMotion: 'reduce' });
+  try {
+    await work(await context.newPage());
+  } finally {
+    await context.close();
+  }
+};
 let total = 0;
 const manual = new Set();
 const { T } = loadTranslations();
@@ -26,8 +35,7 @@ const contrast = (first, second) => {
 };
 assert.equal(contrast('rgb(0, 0, 0)', 'rgb(255, 255, 255)'), 21);
 try {
-  for (const [lang, theme, viewport] of CASES) {
-    const page = await context.newPage();
+  await pool(CASES, ([lang, theme, viewport]) => inOwnPage(async page => {
     await page.setViewportSize(viewport);
     await page.goto(`${origin}/?lang=${lang}&theme=${theme}`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => !document.documentElement.classList.contains('cv-loading'));
@@ -126,49 +134,43 @@ try {
     await audit(`${label} · photo dialog`, '#portrait-btn');
     await page.evaluate(() => document.getElementById('photo-btn').click());
     if (viewport.width <= 920) await audit(`${label} · menu`, '#more-btn');
-    await page.close();
-  }
-  for (const lang of ['es', 'ar', 'fr', 'ru']) {
-    for (const theme of ['light', 'dark']) {
-      for (const width of [320, 360]) {
-        const page = await context.newPage();
-        await page.setViewportSize({ width, height: 568 });
-        await page.goto(`${origin}/?lang=${lang}&theme=${theme}`, { waitUntil: 'networkidle' });
-        await page.waitForFunction(() => !document.documentElement.classList.contains('cv-loading'));
-        await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }' });
-        for (const photo of [false, true]) {
-          await page.evaluate(on => {
-            if (document.documentElement.classList.contains('show-portrait') !== on) document.getElementById('photo-btn').click();
-          }, photo);
-          const problems = await page.evaluate(() => {
-            const out = [];
-            if (document.documentElement.scrollWidth > innerWidth + 1) out.push('horizontal overflow');
-            for (const el of document.querySelectorAll('a,button,h1,h2,h3,p,.pill,#vcard-btn span,.ct-label')) {
-              const style = getComputedStyle(el);
-              if (!el.getClientRects().length || style.visibility === 'hidden' || el.closest('.sr-only') || el.offsetWidth <= 1 || el.offsetHeight <= 1) continue;
-              if (el.clientWidth && el.scrollWidth > el.clientWidth + 1 && /(hidden|clip)/.test(style.overflowX)) out.push(el.textContent.trim().slice(0, 60));
-              const range = document.createRange();
-              range.selectNodeContents(el);
-              const r = range.getBoundingClientRect();
-              if (r.right > innerWidth + 1 || r.left < -1) out.push(`overflow: ${el.textContent.trim().slice(0, 40)}`);
-            }
-            return out;
-          });
-          assert.deepEqual(problems, [], `${lang} ${theme}: ${width}px reflow with text spacing, photo ${photo}`);
-          console.log(`✓ ${lang} ${theme} · ${width}px reflow and text spacing · photo ${photo}`);
+  }));
+  const reflows = ['es', 'ar', 'fr', 'ru'].flatMap(lang => ['light', 'dark'].flatMap(theme => [320, 360].map(width => ({ lang, theme, width }))));
+  await pool(reflows, ({ lang, theme, width }) => inOwnPage(async page => {
+    await page.setViewportSize({ width, height: 568 });
+    await page.goto(`${origin}/?lang=${lang}&theme=${theme}`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => !document.documentElement.classList.contains('cv-loading'));
+    await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }' });
+    for (const photo of [false, true]) {
+      await page.evaluate(on => {
+        if (document.documentElement.classList.contains('show-portrait') !== on) document.getElementById('photo-btn').click();
+      }, photo);
+      const problems = await page.evaluate(() => {
+        const out = [];
+        if (document.documentElement.scrollWidth > innerWidth + 1) out.push('horizontal overflow');
+        for (const el of document.querySelectorAll('a,button,h1,h2,h3,p,.pill,#vcard-btn span,.ct-label')) {
+          const style = getComputedStyle(el);
+          if (!el.getClientRects().length || style.visibility === 'hidden' || el.closest('.sr-only') || el.offsetWidth <= 1 || el.offsetHeight <= 1) continue;
+          if (el.clientWidth && el.scrollWidth > el.clientWidth + 1 && /(hidden|clip)/.test(style.overflowX)) out.push(el.textContent.trim().slice(0, 60));
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const r = range.getBoundingClientRect();
+          if (r.right > innerWidth + 1 || r.left < -1) out.push(`overflow: ${el.textContent.trim().slice(0, 40)}`);
         }
-        if (lang === 'es' && theme === 'light' && width === 320) {
-          await page.setViewportSize({ width: 320, height: 256 });
-          const inlinePhoto = await page.locator('#portrait-btn').boundingBox();
-          await page.locator('#portrait-btn').click();
-          const image = await page.locator('.photo-avatar-wrap').boundingBox();
-          assert.ok(image.width >= inlinePhoto.width * 1.5 && Math.abs(image.width - image.height) <= 1, 'short-screen modal photo must remain square and clearly enlarge the portrait');
-          await page.keyboard.press('Escape');
-        }
-        await page.close();
-      }
+        return out;
+      });
+      assert.deepEqual(problems, [], `${lang} ${theme}: ${width}px reflow with text spacing, photo ${photo}`);
+      console.log(`✓ ${lang} ${theme} · ${width}px reflow and text spacing · photo ${photo}`);
     }
-  }
+    if (lang === 'es' && theme === 'light' && width === 320) {
+      await page.setViewportSize({ width: 320, height: 256 });
+      const inlinePhoto = await page.locator('#portrait-btn').boundingBox();
+      await page.locator('#portrait-btn').click();
+      const image = await page.locator('.photo-avatar-wrap').boundingBox();
+      assert.ok(image.width >= inlinePhoto.width * 1.5 && Math.abs(image.width - image.height) <= 1, 'short-screen modal photo must remain square and clearly enlarge the portrait');
+      await page.keyboard.press('Escape');
+    }
+  }));
 } finally {
   await browser.close();
   server.close();
