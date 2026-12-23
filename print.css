@@ -711,6 +711,10 @@ h1,
   margin-bottom: .5mm;
 }
 
+.client .proj-kind {
+  font-weight: 400;
+}
+
 .client .proj-name,
 .client .proj-stack,
 .client .proj-desc {

@@ -1671,6 +1671,12 @@ html:not(.pdf-render) .hero .profile {
   transition: text-decoration-color var(--dur) var(--ease);
 }
 
+/* What the client does, next to its name. */
+.proj-kind {
+  font-weight: 400;
+  opacity: 0.8;
+}
+
 .proj-title-link:hover,
 .proj-title-link:focus-visible {
   text-decoration-color: currentColor;
