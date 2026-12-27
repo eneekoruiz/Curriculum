@@ -6,7 +6,7 @@ import QRCode from 'qrcode';
 import { ROOT } from './lib.mjs';
 
 const URL_CV = 'https://eneko-ruiz-curriculum.vercel.app';
-const options = { errorCorrectionLevel: 'Q', margin: 4, color: { dark: '#0f172a', light: '#ffffff' } };
+const options = { errorCorrectionLevel: 'Q', margin: 4, color: { dark: '#111317', light: '#ffffff' } };
 
 await mkdir(join(ROOT, 'qr'), { recursive: true });
 await writeFile(join(ROOT, 'qr', 'cv-qr.svg'), await QRCode.toString(URL_CV, { ...options, type: 'svg' }));

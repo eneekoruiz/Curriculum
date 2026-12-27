@@ -11,11 +11,11 @@
 }
 
 :root {
-  --ink: #0f172a;
-  --ink-2: #1e293b;
-  --ink-3: #475569;
-  --rule: #cbd5e1;
-  --brand: #8a6532;
+  --ink: #111317;
+  --ink-2: #2b2d32;
+  --ink-3: #55565c;
+  --rule: #d3ccbf;
+  --brand: #8a6330;
   --f-display: 'Bricolage Grotesque', 'Manrope', Arial, Helvetica, sans-serif;
   --f-sans: 'Manrope', Arial, Helvetica, sans-serif;
 }
@@ -60,7 +60,6 @@ a {
 .cursor-dot,
 .cursor-outline,
 .portal-arrival,
-.precision-motion,
 .site-footer,
 .hide-print,
 .contact-row svg {
@@ -294,16 +293,20 @@ h1 strong {
   color: var(--ink-2);
 }
 
-.tl-list {
-  margin: .8mm 0 0;
-  margin-inline-start: 4.2mm;
-  padding: 0;
+/* The bullets of a job and of a project are the same */
+.tl-list,
+.proj-points {
+  padding-inline-start: 4.4mm;
   font-size: 9.1pt;
+  text-wrap: pretty;
   color: var(--ink-2);
 }
 
-.tl-list li {
-  padding-inline-start: .6mm;
+.tl-list {
+  margin-top: .8mm;
+}
+
+:is(.tl-list, .proj-points) li {
   margin-bottom: .2mm;
 }
 
@@ -692,9 +695,6 @@ h1,
 .proj-points {
   order: 2;
   flex-basis: 100%;
-  padding-inline-start: 4.4mm;
-  font-size: 9.1pt;
-  color: var(--ink-2);
 }
 
 /* ── Client work: one paragraph per client — name (stack): sentence ── */

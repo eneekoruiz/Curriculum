@@ -13,12 +13,12 @@
     // Hold the first paint until the web fonts are in (index.js reveals it), so the
     // name never jumps from a fallback font to Bricolage Grotesque. Failsafe if index.js fails.
     if (!urlParams.has('pdf')) {
-      htmlEl.classList.add('cv-loading');
-      setTimeout(() => htmlEl.classList.remove('cv-loading'), 2500);
+      htmlEl.classList.add('cv-loading', 'cv-entering');
+      setTimeout(() => htmlEl.classList.remove('cv-loading', 'cv-entering'), 4000);
     } else {
       htmlEl.classList.add('pdf-render');
     }
-    htmlEl.style.backgroundColor = isDark ? '#020617' : '#ffffff';
+    htmlEl.style.backgroundColor = isDark ? '#0b0d10' : '#faf8f3';
     htmlEl.style.colorScheme = isDark ? 'dark' : 'light';
 
     if (location.protocol === 'https:' || location.protocol === 'http:') {
@@ -31,7 +31,7 @@
     try {
       const htmlEl = document.documentElement;
       htmlEl.setAttribute('data-theme', 'light');
-      htmlEl.style.backgroundColor = '#ffffff';
+      htmlEl.style.backgroundColor = '#faf8f3';
       htmlEl.style.colorScheme = 'light';
     } catch (err) { /* silent fallback */ }
   }

@@ -63,7 +63,7 @@ const applyTheme = (isDarkTheme, animate = true) => {
     
     const metaThemeColor = document.getElementById('meta-theme-color');
     if (metaThemeColor) {
-      metaThemeColor.content = isDarkTheme ? '#020617' : '#ffffff';
+      metaThemeColor.content = isDarkTheme ? '#0b0d10' : '#faf8f3';
     }
     
     safeStorage.set('cv-theme', themeValue);
@@ -914,28 +914,6 @@ const setupScrollReveal = () => {
 
   const runtimeContext = getRuntimeContext();
 
-  // Precision Motion overlay cleanup after entrance animation concludes
-  const motionOverlay = document.querySelector('.precision-motion');
-  if (motionOverlay) {
-    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.has('pdf') || html.classList.contains('pdf-render') || runtimeContext.isEmbedded || reducedMotion) {
-      motionOverlay.remove();
-    } else {
-      motionOverlay.addEventListener('animationend', (e) => {
-        if (e.target === motionOverlay && e.animationName === 'precision-overlay-exit') {
-          motionOverlay.remove();
-        }
-      });
-      setTimeout(() => motionOverlay.remove(), 3400);
-    }
-  }
-
-  // Initialize lightweight hover polish where it will not fight an iframe or touch viewport.
-  if (!runtimeContext.isEmbedded && !runtimeContext.isMobile) {
-  
-  }
-
   // Setup language dropdown menu list
   const langTrigger = document.getElementById('lang-trigger');
   const languageMenu = document.getElementById('lang-menu');
@@ -968,7 +946,7 @@ const setupScrollReveal = () => {
       languageMenu.appendChild(optionButton);
     };
 
-    addOption('auto', 'Auto', 'SYS');
+    addOption('auto', 'Auto', '');
 
     Object.entries(M)
       .sort((a, b) => a[1].name.localeCompare(b[1].name))
@@ -1222,6 +1200,8 @@ const setupScrollReveal = () => {
   // Calm first paint: reveal once fonts are ready (max 1000ms), with a single fade
   const revealPage = () => requestAnimationFrame(() => {
     html.classList.remove('cv-loading');
+    // Nothing moves again once the entrance is over: the name is plain text and the photo comes in at once.
+    setTimeout(() => html.classList.remove('cv-entering'), 1250);
     // Signal readiness once using the viewport, never the vh-based document height.
     if (window.parent !== window) {
       window.parent.postMessage({ type: 'set-cv-height', height: window.innerHeight }, '*');

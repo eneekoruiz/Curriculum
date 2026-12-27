@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.8.0] - 2026-12-27
+
+### Changed
+- **Same paper, ink and sand as the portfolio**, on screen, in the dark theme and in the PDF. The dark theme no longer turns blue, and the page is one flat colour from edge to edge (the central column used to show against the sides).
+- **Shorter entrance.** The two-second overlay is gone: the name is written in sand and settles into ink while the rest comes in, about a second in all. Without it for visitors who prefer reduced motion.
+- **Contras 2**: the project links to the new version and says what changed.
+- The nutritionist's and the designer's projects are named after what they are.
+- Demo buttons are quieter than the titles, technologies are easier to read and the bullets are the same everywhere, also on paper.
+- Menus without lines between their rows; round theme button; footer in normal case.
+- The tab icon is the same monogram as the app icon, and iPhone gets a real icon for the home screen.
+
+### Fixed
+- The bullets of the internship were cut on the left in the PDF.
+
 ## [2.7.1] - 2026-12-23
 
 ### Changed

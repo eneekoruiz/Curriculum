@@ -4,7 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ROOT, launch } from './lib.mjs';
 
-// Same look as the CV: white page, the name as wide as the page, gold role line, thin rules.
+// Same look as the CV: its paper, the name as wide as the page, gold role line, thin rules.
 const CARD = `<!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Manrope:wght@400..700&display=block" rel="stylesheet">
@@ -13,8 +13,8 @@ const CARD = `<!doctype html>
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   body {
     padding: 70px 84px 60px;
-    background: #ffffff;
-    color: #1e293b;
+    background: #faf8f3;
+    color: #2b2d32;
     font-family: 'Manrope', Arial, sans-serif;
     display: flex;
     flex-direction: column;
@@ -24,16 +24,16 @@ const CARD = `<!doctype html>
   h1 {
     margin-left: -7px;
     font-size: 123px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap;
-    font-weight: 500; color: #020617;
+    font-weight: 500; color: #111317;
   }
   h1 b { font-weight: 800; }
-  .role { margin-top: 26px; font-size: 50px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; color: #8a6532; }
-  .cols { display: grid; grid-template-columns: 1fr 1.12fr .96fr; border-top: 2px solid #cbd5e1; padding-top: 34px; }
-  .col { padding: 0 30px; border-left: 2px solid #cbd5e1; }
+  .role { margin-top: 26px; font-size: 50px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; color: #8a6330; }
+  .cols { display: grid; grid-template-columns: 1fr 1.12fr .96fr; border-top: 2px solid #d9d2c4; padding-top: 34px; }
+  .col { padding: 0 30px; border-left: 2px solid #d9d2c4; }
   .col:first-child { padding-left: 0; border-left: 0; }
   .col:last-child { padding-right: 0; }
-  .main { font-size: 29px; font-weight: 700; line-height: 1.2; white-space: nowrap; color: #020617; }
-  .sub { margin-top: 10px; font-size: 23px; line-height: 1.35; color: #475569; }
+  .main { font-size: 29px; font-weight: 700; line-height: 1.2; white-space: nowrap; color: #111317; }
+  .sub { margin-top: 10px; font-size: 23px; line-height: 1.35; color: #55565c; }
 </style></head>
 <body>
   <div>
