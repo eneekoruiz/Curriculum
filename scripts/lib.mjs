@@ -2,7 +2,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,7 +37,7 @@ export const pdfPath = (lang, variant = VARIANTS[0]) =>
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.pdf': 'application/pdf',
-  '.webp': 'image/webp', '.xml': 'application/xml', '.txt': 'text/plain'
+  '.webp': 'image/webp', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.xml': 'application/xml', '.txt': 'text/plain'
 };
 
 /**
@@ -72,30 +71,8 @@ export async function startServer({ headers = {} } = {}) {
   return { server, origin: `http://127.0.0.1:${server.address().port}` };
 }
 
-const fontCache = new Map();
-
-/**
- * A browser context of its own: preferences (theme, photo, letter) are not shared with any other one.
- * With CV_FONTS_VIA_CURL=1, Google Fonts requests are fetched with curl (for sandboxes whose TLS proxy
- * the browser does not trust); CI fetches them directly.
- */
-export async function newContext(browser, contextOptions = {}) {
-  const context = await browser.newContext(contextOptions);
-  if (process.env.CV_FONTS_VIA_CURL === '1') {
-    await context.route(/fonts\.(googleapis|gstatic)\.com/, async route => {
-      const url = route.request().url();
-      if (!fontCache.has(url)) {
-        fontCache.set(url, execFileSync('curl', ['-sS', '-A', 'Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0', url], { maxBuffer: 1 << 26 }));
-      }
-      await route.fulfill({
-        body: fontCache.get(url),
-        contentType: url.includes('googleapis') ? 'text/css' : 'font/woff2',
-        headers: { 'access-control-allow-origin': '*' }
-      });
-    });
-  }
-  return context;
-}
+/** A browser context of its own: preferences (theme, photo, letter) are not shared with any other one. */
+export const newContext = (browser, contextOptions = {}) => browser.newContext(contextOptions);
 
 /** Chromium + a first context. */
 export async function launch(contextOptions = {}) {

@@ -181,12 +181,10 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Fonts load async: screen uses swap (shows system font immediately) -->
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Manrope:wght@400..700&display=swap"
-    rel="stylesheet" />
+  <!-- Fonts are self-hosted (fonts/): no request to Google, so no visitor IP leaves this site -->
+  <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="fonts/fonts.css" />
 
   <link rel="stylesheet" href="index.css" media="screen">
   <link rel="stylesheet" href="print.css" media="print">
@@ -362,6 +360,7 @@
         <p class="cl-p"><strong class="cl-lead" data-i18n="letter_lead_2">Cómo trabajo.</strong> <span data-i18n="letter_print_p2">Antes de programar hablo con quien lo va a usar, para no construir lo que no hace falta. Luego entrego pronto y con cuidado: código sencillo, seguro y con tests. El código QR de la cabecera lleva a mi portfolio, que también he diseñado y programado yo.</span></p>
         <p class="cl-p"><strong class="cl-lead" data-i18n="letter_lead_3">Qué he hecho.</strong> <span data-i18n="letter_p3">En las prácticas, el equipo técnico éramos mi tutor y yo, así que pasé por todas las capas: React, Supabase y PostgreSQL. Para clientes he hecho un sistema de reservas, una web con integración de pagos, una revista digital y paneles para que publiquen sin llamarme. Y una de mis aplicaciones ya tiene uso real: ahí se aprende que los detalles cuentan.</span></p>
         <p class="cl-p"><strong class="cl-lead" data-i18n="letter_lead_4">Qué busco.</strong> <span data-i18n="letter_p4">Un equipo con gente de la que aprender y en el que aportar desde el primer día. Me veo creciendo como full stack y en DevSecOps.</span></p>
+        <p class="cl-p cl-company" hidden></p>
         <p class="cl-p"><span data-i18n="letter_close">Puedo trabajar en presencial, híbrido o remoto, y mudarme si hace falta. Me encantaría contárselo en persona.</span></p>
       </div>
       <p class="cl-sign"><span data-i18n="letter_sign">Un saludo,</span><br><strong>Eneko Ruiz Mollón</strong></p>
@@ -668,6 +667,7 @@
         <p class="cl-p"><strong class="cl-lead" data-i18n="letter_lead_2">Cómo trabajo.</strong> <span data-i18n="letter_web_p2">Antes de programar hablo con quien lo va a usar, para no construir lo que no hace falta. Luego entrego pronto y con cuidado: código sencillo, seguro y con tests. Este currículum es un ejemplo: cada cambio pasa pruebas automáticas de accesibilidad, maquetación y errores, y el PDF siempre cabe en una página.</span></p>
         <p class="cl-p"><strong class="cl-lead" data-i18n="letter_lead_3">Qué he hecho.</strong> <span data-i18n="letter_p3">En las prácticas, el equipo técnico éramos mi tutor y yo, así que pasé por todas las capas: React, Supabase y PostgreSQL. Para clientes he hecho un sistema de reservas, una web con integración de pagos, una revista digital y paneles para que publiquen sin llamarme. Y una de mis aplicaciones ya tiene uso real: ahí se aprende que los detalles cuentan.</span></p>
         <p class="cl-p"><strong class="cl-lead" data-i18n="letter_lead_4">Qué busco.</strong> <span data-i18n="letter_p4">Un equipo con gente de la que aprender y en el que aportar desde el primer día. Me veo creciendo como full stack y en DevSecOps.</span></p>
+        <p class="cl-p cl-company" hidden></p>
         <p class="cl-p"><span data-i18n="letter_close">Puedo trabajar en presencial, híbrido o remoto, y mudarme si hace falta. Me encantaría contárselo en persona.</span></p>
         </div>
         <p class="cl-sign"><span data-i18n="letter_sign">Un saludo,</span><br><strong>Eneko Ruiz Mollón</strong></p>
