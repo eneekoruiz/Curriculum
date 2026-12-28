@@ -99,8 +99,9 @@ export async function launch(contextOptions = {}) {
 /** Plain text of every page of a PDF, in content-stream order (what ATS parsers read). */
 export async function pdfText(buffer) {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(buffer), useSystemFonts: false, verbosity: 0 }).promise;
+  const task = pdfjs.getDocument({ data: new Uint8Array(buffer), useSystemFonts: false, verbosity: 0 });
   try {
+    const doc = await task.promise;
     const pages = [];
     for (let i = 1; i <= doc.numPages; i++) {
       const content = await (await doc.getPage(i)).getTextContent();
@@ -108,7 +109,7 @@ export async function pdfText(buffer) {
     }
     return { pages: doc.numPages, text: pages.join('\n') };
   } finally {
-    await doc.destroy();
+    await task.destroy();
   }
 }
 
