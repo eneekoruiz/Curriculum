@@ -23,7 +23,10 @@ const { T } = loadTranslations();
 const reference = Object.keys(T.es).sort().join();
 for (const [lang, copy] of Object.entries(T)) {
   if (Object.keys(copy).sort().join() !== reference) fail(`translations: "${lang}" keys differ from "es"`);
-  for (const [key, value] of Object.entries(copy)) if (typeof value !== 'string' || !value.trim()) fail(`translations: ${lang}.${key} is empty`);
+  for (const [key, value] of Object.entries(copy)) {
+    if (typeof value !== 'string' || !value.trim()) fail(`translations: ${lang}.${key} is empty`);
+    if (/\d \d{3}\b/.test(value)) fail(`translations: ${lang}.${key} has a number that can end up on two lines (it needs a no-break space)`);
+  }
 }
 const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
 for (const key of new Set([...html.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1]))) {

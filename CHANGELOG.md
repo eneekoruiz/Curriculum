@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.9.1] - 2026-12-29
+
+### Fixed
+- **Every date in the order of its language.** Experience and training were always month/year, while the degree is year/month in Basque, Chinese, Japanese and Korean. They now follow the degree's, and the PDF check fails if both orders are in one PDF.
+- "600 000" could end up on two lines in the languages that separate thousands with a space. Checked too.
+- The caption of the QR code broke words in half in Japanese and Korean.
+- In the Arabic cover letter the contact line was on the left, away from the rest of the header.
+- The Permissions-Policy header named `interest-cohort`, which no browser has any more, and the console complained on every visit.
+
+### Changed
+- Chinese, Japanese, Korean and Arabic PDFs use a typeface of their own language (Yu Gothic, Malgun Gothic…): Japanese and Korean had been built with a Chinese one.
+
 ## [2.9.0] - 2026-12-28
 
 ### Added
