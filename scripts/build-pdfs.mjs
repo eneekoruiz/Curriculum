@@ -92,6 +92,7 @@ function atsProblems(lang, { pages, text: fullText }, { letter }) {
   order.push(at('UPV/EHU', order[4]), at('Cambridge', order[5]));
   if (text.includes('Puppeteer')) problems.push("the web-only project about this résumé is in the PDF");
   if (order.some(i => i < 0) || order.some((i, n) => n && i <= order[n - 1])) problems.push(`reading order broken ${JSON.stringify(order)}`);
+  if (/\b\d{2}\/\d{4}\b/.test(text) && /\b\d{4}\/\d{2}\b/.test(text)) problems.push('dates in two orders (05/2026 and 2023/09)');
   if (/[ﬀ-ﬆ]/.test(fullText)) problems.push('contains ligature glyphs (ﬁ/ﬂ…) that break keyword search');
   for (const needle of ['eneekoruiz@gmail.com', '+34 600 02 51 61', 'linkedin.com/in/eneekoruiz', 'github.com/eneekoruiz']) {
     if (!fullText.includes(needle)) problems.push(`missing "${needle}"`);

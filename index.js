@@ -121,6 +121,13 @@ const applyTranslations = (langCode, activeMenuCode = langCode) => {
     }
   });
 
+  // Every date in the order of the degree's, which is translated: the year goes first in some languages
+  const yearFirst = /^\d{4}/.test(translations.edu_1_date);
+  document.querySelectorAll('time[datetime]').forEach(time => {
+    const [year, month] = time.getAttribute('datetime').split('-');
+    time.textContent = yearFirst ? `${year}/${month}` : `${month}/${year}`;
+  });
+
   // Global layout language configuration
   html.setAttribute('lang', langCode);
   html.setAttribute('dir', metadata.dir);
